@@ -121,6 +121,20 @@ download them yourself and save them as `3dmodels/22-17-2022.stp`, `3dmodels/22-
 - EEVblog: [Getting 7 1/2 digits from HP 3456A; replace LM399 reference with ADR1399?](https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/)
 - HP 3456A Operating and Service Manual (A20 and A25 schematics and component locators)
 
+## Licence
+
+Copyright 2026 pignoniG.
+
+The hardware design files, scripts and documentation in this repository are licensed under the
+**CERN Open Hardware Licence Version 2 - Permissive** (CERN-OHL-P-2.0); see [LICENSE](LICENSE).
+
+`SPDX-License-Identifier: CERN-OHL-P-2.0`
+
+Source location: <https://github.com/pignoniG/HP3456a-ADR1001-A25>
+
+Third-party material is not covered by this licence. The vendor STEP models are not included (see
+[3D models](#3d-models)), and the datasheets and the HP manual belong to their owners.
+
 ## Disclaimer
 
 This is an unfinished hobby design, shared as it is with no warranty. The 3456A is mains powered: work on it only
