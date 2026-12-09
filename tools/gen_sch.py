@@ -318,8 +318,8 @@ r4 = res('R4', '63k', XT, yt + 3.81, spec='TSET to REF_GND: 63k = 90 C (DNP = 70
 w(r3['2'], (r3['2'][0] - 2.54, yt)); label('REF6P6', r3['2'][0] - 2.54, yt, 180)
 w(r4['2'], (XT, YZ))
 w(u1['1'], (144.78, u1['1'][1]))
-r1 = res('R1', '102', 144.78, u1['1'][1] + 3.81,
-         spec='RISET, foil 0.2 ppm/K (e.g. Vishay Y1629 / VFCP 0805), next to U1 under the cap; Iz ~4 mA at 70 C')
+r1 = res('R1', '100', 144.78, u1['1'][1] + 3.81,
+         spec='RISET, thin film 0.1 % 5 ppm/K (TNPU0805100RBZEN00), next to U1; Iz ~4 mA at 70 C')
 w(r1['2'], (144.78, YZ))
 # bottom: grounds -> ZGND bus
 for p in ('14', '15', '13'):

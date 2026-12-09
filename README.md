@@ -28,7 +28,8 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
   (P25A-1) and drives Q501 on A20, which makes -12 VA. It runs between PGND and -18 V.
 - **Supplies:** VIN comes from +15 V through R13 (1.0 k) with C13/C4. That puts VIN about 15 V above ZGND and keeps
   about 45 mW of dissipation off the chip. The heater runs from +15 V to -15 V with a 10 Ω current limit (R2).
-  TSET is left open, so the oven runs at 70 °C. RISET (R1) is 102 Ω, the datasheet trim condition.
+  TSET is left open, so the oven runs at 70 °C. RISET (R1) is 100 Ω, the nearest 5 ppm/K value in stock at Mouser.
+  The datasheet trim condition is 102 Ω; 100 Ω raises the output by about 0.5 mV, which calibration removes.
 - D2 (BAT54J) keeps ZGND from rising more than about 0.3 V above REFGND at power-up (for example when +15 V
   comes up before -15 V).
 
@@ -61,13 +62,15 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 ## Critical parts
 
 The full list with reasons is in the BOM ([doc/3456-ADR1001_BOM_rev0.5.xlsx](doc/3456-ADR1001_BOM_rev0.5.xlsx),
-sheets *BOM* and *Design review*).
+sheets *BOM* and *Design review*). The BOM gives a Mouser number for each fitted part, and the *Mouser order* sheet
+totals them for upload to the Mouser BOM tool. Stock was checked on 2026-12-09. Two parts need attention:
+D2 (BAT54J) is on order, and U2 (ADA4522-1ARZ) is listed as restricted.
 
 | Ref | Value | Requirement | Planned part |
 |---|---|---|---|
 | U1 | ADR1001AEZ | genuine part, solder once, no rework | Analog Devices ADR1001AEZ |
 | R5, R6 | 1.00 k, 20.0 k | gain pair, ±2 ppm/K, 0.05 % | Vishay TNPU08051K00AWEN00, TNPU080520K0AWEN00 |
-| R1 | 102 Ω | thin film, ≤25 ppm/K (5 ppm/K planned) | Vishay TNPU0805102RAZEN00 |
+| R1 | 100 Ω | thin film, ≤5 ppm/K, 0.1 % | Vishay TNPU0805100RBZEN00 |
 | U2 | ADA4522-1 | zero-drift amplifier, 55 V | Analog Devices ADA4522-1ARZ |
 
 ## Still to be confirmed

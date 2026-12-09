@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write doc/3456-ADR1001_BOM_rev0.5.xlsx: BOM with criticality colouring, design review and sources.
+"""Write doc/3456-ADR1001_BOM_rev0.5.xlsx: BOM with criticality colouring, Mouser ordering data, design review and sources.
 Content is maintained here (not generated from the schematic) because it carries review notes."""
 import os
 from openpyxl import Workbook
@@ -44,10 +44,12 @@ BOM = [
      'rev 0.5 (2026-12-09): 1.10k -> 1.00k so both gain resistors come from the TNPU +-2 ppm/K range. ZGND 6.82-7.04 V, still inside the A20 window (#10).', '#11'),
     ('R6', 1, '20.0k', 'Gain resistor Rb, BUF_S to REF_GND pins 14/15 (Kelvin)', '0805', 'Yes', 'Island, top', 'CRITICAL',
      'Ratio pair with R5 (see R5).', 'As R5.', 'Vishay TNPU080520K0AWEN00 (20 kohm is the top of the +-2 ppm/K range). Upgrade: VFCP0805.', '', '#11'),
-    ('R1', 1, '102', 'RISET: sets the zener current (~4 mA at 70 C)', '0805', 'Yes', 'Island, top', 'IMPORTANT',
-     'Output sensitivity ~1/267 (datasheet) to ~1/390 (forum: -250..-340 uV/ohm at 10 V) of the R1 change: 10 ppm/K gives <= 0.04 ppm/K. 102 ohm is the datasheet trim condition.',
-     '102 ohm exactly, TCR <= 5 ppm/K, 0.1 %, low noise.',
-     'Vishay Foil Resistors VFCP0805 (foil, as on the ADI evaluation board) or Vishay TNPU0805102RAZEN00 (0.05 %, +-5 ppm/K; the +-2 ppm/K grade starts at 500 ohm).', '', '#10'),
+    ('R1', 1, '100', 'RISET: sets the zener current (~4 mA at 70 C)', '0805', 'Yes', 'Island, top', 'IMPORTANT',
+     'Output sensitivity ~1/267 (datasheet) to ~1/390 (forum: -250..-340 uV/ohm at 10 V) of the R1 change: 10 ppm/K gives <= 0.04 ppm/K. '
+     'The datasheet trim condition is 102 ohm; 100 ohm raises the output by ~0.3-0.5 mV (see #10).',
+     '100 ohm (or 102 ohm), TCR <= 5 ppm/K, 0.1 %, low noise.',
+     'Vishay TNPU0805100RBZEN00 (0.1 %, +-5 ppm/K). 102 ohm options, not stocked at Mouser: Vishay TNPU0805102RAZEN00, Susumu RG2012V-1020-B-T1, or Vishay Foil Resistors VFCP0805 (as on the ADI evaluation board).',
+     '2026-12-09: 102 -> 100 ohm, the nearest 5 ppm/K value stocked at Mouser.', '#10'),
     ('C1', 1, '100n', 'CFB across R5 (BUF_F to BUF_S)', '1206', 'Yes', 'Island, top', 'IMPORTANT',
      'Sits in the feedback divider at the reference output: dielectric absorption, piezo (microphonic) noise and leakage would show up in the output.',
      'C0G/NP0 50 V (or PPS/PEN film). Never X7R/X5R.',
@@ -167,9 +169,9 @@ REVIEW = [
      'Datasheet sink specs (see #4).',
      'No change. Optional: 909 ohm would cut the sink to ~2.1 mA and save ~7 mW in the chip.'),
     (10, 'OK', 'RISET and output window',
-     'R1 = 102 ohm is the datasheet trim condition (forum builds used 109-120 ohm for 10 V). With R5/R6 = 1.00k/20.0k (gain 1.050) ZGND = 6.82-7.04 V (typ 6.96 V), inside the A20 window 6.768-7.157 V with 48 mV to spare at the low end and 120 mV at the top (1.10k gave 6.85-7.07 V). The 0.05 % resistor tolerance (+-0.3 mV) and SHR (80 ppm) are negligible against the window.',
+     'The datasheet trim condition is R1 = 102 ohm (forum builds used 109-120 ohm for 10 V). With R5/R6 = 1.00k/20.0k (gain 1.050) ZGND = 6.82-7.04 V (typ 6.96 V), inside the A20 window 6.768-7.157 V with 48 mV to spare at the low end and 120 mV at the top (1.10k gave 6.85-7.07 V). R1 = 100 ohm (2026-12-09, no 102 ohm 5 ppm/K part in stock at Mouser) raises the zener current ~2 % and the output by ~50-73 ppm, i.e. ZGND by ~0.35-0.5 mV: still 120 mV under the top of the window. The 0.05 % R5/R6 tolerance (+-0.3 mV), the 0.1 % R1 tolerance (+-0.03 mV) and SHR (80 ppm) are negligible against the window.',
      'Datasheet Table 1; forum RISET sensitivity -250..-340 uV/ohm at 10 V (' + m('5307115') + ').',
-     'No change; foil or 5 ppm/K thin film for R1.'),
+     'Fitted: 100 ohm 5 ppm/K thin film (TNPU0805100RBZEN00). The output specification (6.491-6.702 V) is given at 102 ohm, so expect ~0.5 mV more; calibration removes it. Use 102 ohm foil or 5 ppm/K thin film where obtainable.'),
     (11, 'OK', 'Gain resistors R5/R6',
      'Ratio sensitivity is 0.048 (1.00k/20.0k), so the divider is far less critical than in a 10 V design, but it still sets part of the TC and aging.',
      'Forum: Dr. Frank found the ADR1000 divider less critical than the datasheet implies.',
@@ -199,6 +201,42 @@ REVIEW = [
      'Keep. Check there is 3.1 mm of room under the board below U1. Fit C5/C6 before U1 (no rework near U1 afterwards) and wash under U1.'),
 ]
 
+# Ordering data, checked on mouser.com (EU site) on 2026-12-09. Stock changes daily: check before ordering.
+# ref: (maker and part number, Mouser no., Mouser status)
+MOUSER_DATE = '2026-12-09'
+MOUSER = {
+    'U1': ('Analog Devices ADR1001AEZ', '584-ADR1001AEZ', 'In stock (189)'),
+    'U2': ('Analog Devices ADA4522-1ARZ', '584-ADA4522-1ARZ',
+           'Restricted availability (also -R7, -RL). The MSOP ADA4522-1ARMZ-RL is in stock but does not fit the SOIC-8 footprint.'),
+    'R5': ('Vishay TNPU08051K00AWEN00', '71-TNPU08051K00AWEN', 'In stock (341)'),
+    'R6': ('Vishay TNPU080520K0AWEN00', '71-TNPU080520K0AWEN', 'In stock (658)'),
+    'R1': ('Vishay TNPU0805100RBZEN00 (0.1 %, 5 ppm/K)', '71-TNPU0805100RBZEN',
+           'In stock (784). No 102 ohm part with TCR <= 5 ppm/K in stock: TNPU0805102RAZEN00 not carried, '
+           'Susumu RG2012V-1020-B-T1 (754-RG2012V-1020BT1) non-stocked, minimum order 1000.'),
+    'C1': ('TDK C3216C0G1H104J160AA', '810-C3216C0G1H104J', 'In stock (11,286)'),
+    'C2': ('Murata GRM31CR71H105KA61L', '81-GRM31CR71H105KA61', 'In stock (40,000)'),
+    'R7': ('Yageo RC0805JR-070RL', '603-RC0805JR-070RL', 'In stock (1,586,109)'),
+    'C10': ('KEMET C0805C390J5GAC', '80-C0805C390J5GAC', 'In stock (7,853)'),
+    'C4': ('TDK C2012X7R1H225K125AC', '810-C2012X7R1H225K', 'In stock (15,482)'),
+    'C14': ('TDK C3216X7R1H475K160AC', '810-C3216X7R1H475K', 'In stock (65,477)'),
+    'R13': ('Yageo RC0805FR-071KL', '603-RC0805FR-071KL', 'In stock (1,863,299)'),
+    'C13': ('Murata GRM31CR71E106KA12L (25 V, 1.6 mm)', '81-GRM31CR71E106KA12',
+            'In stock (1,007,061). No 50 V X7R 10 uF 1206 in stock: TDK C3216X7R1H106K160AC (810-C3216X7R1HK160AC) on order, 36 weeks.'),
+    'C5, C6': ('Murata GRM31CR71H105KA61L (1.6 mm)', '81-GRM31CR71H105KA61', 'In stock (40,000)'),
+    'C11': ('Murata GRM31CR71H105KA61L', '81-GRM31CR71H105KA61', 'In stock (40,000)'),
+    'C12': ('KEMET C0805C104K5RACTU', '80-C0805C104K5R', 'In stock (6,023,446)'),
+    'R2': ('Yageo RC0805FR-0710RL', '603-RC0805FR-0710RL', 'In stock (395,452)'),
+    'R8': ('Yageo RC1206FR-07806RL (0.25 W)', '603-RC1206FR-07806RL', 'In stock (10,552)'),
+    'R10': ('Susumu RG2012P-102-B-T5 (0.1 %, 25 ppm/K)', '754-RG2012P-102-B-T5', 'In stock (64,534)'),
+    'R11': ('Yageo RC0805JR-070RL', '603-RC0805JR-070RL', 'In stock (1,586,109)'),
+    'R12': ('Susumu RG2012P-8661-B-T5 (0.1 %, 25 ppm/K)', '754-RG2012P-8661-BT5', 'In stock (2,139)'),
+    'D2': ('Nexperia BAT54J,115', '771-BAT54J115',
+           'Out of stock, 131,020 on order. ST BAT54JFILM (SOD-323) and Diodes BAT54WS-7-F (SOD-323) also on order.'),
+    'J1': ('Molex 22-17-2052', '538-22-17-2052', 'In stock (1,829)'),
+    'J2': ('Molex 22-17-2022', '538-22-17-2022', 'In stock (3,945)'),
+    'J3': ('Molex 22-17-3032', '538-22-17-3032', 'In stock (5,408)'),
+}
+
 SOURCES = [
     ('ADR1001 datasheet Rev 0 (1/2024)', 'https://www.analog.com/en/products/adr1001.html', 'Local copy: ~/Downloads/adr1001.pdf'),
     ('ADA4522-1 datasheet', 'https://www.analog.com/en/products/ada4522-1.html', 'Local copy: ~/Downloads/ada4522-1_4522-2_4522-4.pdf'),
@@ -207,6 +245,7 @@ SOURCES = [
     ('EEVblog: Lowest drift, lowest noise voltage reference (ADR1000AHZ)', 'https://www.eevblog.com/forum/metrology/lowest-drift-lowest-noise-voltage-reference/', 'Pages 1-3 read'),
     ('EEVblog: C0G/NP0 microphonic/piezoelectric vs film', 'https://www.eevblog.com/forum/projects/c0gnp0-micro-phonicpiezoelectric-vs-film/', ''),
     ('EEVblog: Getting 7 1/2 digits from HP 3456A; replace LM399 reference with ADR1399?', 'https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/', 'Pages 1-2 read'),
+    ('Mouser Electronics, part search (EU site)', 'https://eu.mouser.com/', 'Mouser numbers and stock, checked ' + MOUSER_DATE),
 ]
 
 
@@ -237,24 +276,28 @@ ws['A1'] = 'HP 3456A A25 replacement (ADR1001): BOM rev 0.5 with review notes'
 ws['A1'].font = Font(name=F, size=13, bold=True)
 ws['A2'] = ('Criticality: red = CRITICAL (sets the reference value, TC or aging directly); amber = IMPORTANT (dielectric, '
             'stability, thermal margin or noise); white = STANDARD. Grey italic = not fitted (DNP). '
-            'Red text in "Change / option" = changed in rev 0.5 or an optional change. The "Review" column points to the Design review sheet.')
+            'Red text in "Change / option" = changed in rev 0.5 or an optional change; in "Mouser status" = not orderable from stock. '
+            'The "Review" column points to the Design review sheet. The Mouser order sheet totals the fitted parts.')
 ws['A2'].font = Font(name=F, size=9, italic=True)
 ws['A2'].alignment = Alignment(wrap_text=True, vertical='top')
-ws.merge_cells('A2:M2')
+ws.merge_cells('A2:P2')
 ws.row_dimensions[2].height = 30
 H = 4
 names = ['Ref', 'Qty', 'Value', 'Function', 'Package', 'Fitted', 'Location', 'Criticality', 'Why it matters',
-         'Required specification', 'Suggested part / type', 'Change / option', 'Review']
-header(ws, H, names, [9, 5, 11, 34, 11, 9, 13, 11, 46, 40, 36, 24, 9])
+         'Required specification', 'Suggested part / type', 'Order part', 'Mouser no.', 'Mouser status ' + MOUSER_DATE,
+         'Change / option', 'Review']
+header(ws, H, names, [9, 5, 11, 34, 11, 9, 13, 11, 46, 40, 36, 28, 22, 34, 24, 9])
 for i, row in enumerate(BOM):
     r = H + 1 + i
-    for c, v in enumerate(row, 1):
+    for c, v in enumerate(row[:11] + MOUSER.get(row[0], ('', '', '')) + row[11:], 1):
         ws.cell(r, c, v)
     dnp = row[5] == 'DNP'
     style_row(ws, r, len(names), FILL[row[7]], italic=dnp, grey=dnp)
     ws.cell(r, 8).font = Font(name=F, size=9, bold=row[7] in ('CRITICAL', 'PROPOSED'), italic=dnp, color='7F7F7F' if dnp else '000000')
     if row[11]:
-        ws.cell(r, 12).font = Font(name=F, size=9, bold=True, color='9C0006')
+        ws.cell(r, 15).font = Font(name=F, size=9, bold=True, color='9C0006')
+    if row[0] in MOUSER and not MOUSER[row[0]][2].startswith('In stock'):
+        ws.cell(r, 14).font = Font(name=F, size=9, bold=True, color='9C0006')
 last = H + len(BOM)
 s = last + 2
 lab = [('Fitted parts (lines with Fitted = Yes, total quantity)', '=SUMIFS(B%d:B%d,F%d:F%d,"Yes")' % (H + 1, last, H + 1, last)),
@@ -264,11 +307,48 @@ for k, (t, f) in enumerate(lab):
     ws.cell(s + k, 4, t).font = Font(name=F, size=9, bold=True)
     ws.cell(s + k, 2, f).font = Font(name=F, size=9, bold=True)
 ws.freeze_panes = ws.cell(H + 1, 2)
-ws.auto_filter.ref = 'A%d:M%d' % (H, last)
+ws.auto_filter.ref = 'A%d:P%d' % (H, last)
 ws.page_setup.orientation = 'landscape'
 ws.page_setup.fitToWidth = 1
 ws.sheet_properties.pageSetUpPr.fitToPage = True
 ws.page_setup.fitToHeight = 0
+
+mo = wb.create_sheet('Mouser order')
+mo['A1'] = 'Mouser order list: fitted parts, rev 0.5'
+mo['A1'].font = Font(name=F, size=13, bold=True)
+mo['A2'] = ('Quantities are summed from the BOM sheet (Fitted = Yes) and multiplied by the number of boards. '
+            'Columns A and B can be pasted into the Mouser BOM tool. Status checked ' + MOUSER_DATE + ': check stock before ordering.')
+mo['A2'].font = Font(name=F, size=9, italic=True)
+mo['A3'] = 'Boards'
+mo['A3'].font = Font(name=F, size=9, bold=True)
+mo['B3'] = 1
+mo['B3'].font = Font(name=F, size=9, color='0000FF')
+mo['B3'].fill = PatternFill('solid', fgColor='FFFF00')
+mo['C3'] = '<- number of boards to order for (yellow cell is the input)'
+mo['C3'].font = Font(name=F, size=9, italic=True)
+OH = 5
+header(mo, OH, ['Mouser Part Number', 'Quantity', 'Refs', 'Order part', 'Mouser status ' + MOUSER_DATE], [24, 10, 16, 40, 70])
+lines = {}
+for row in BOM:
+    if row[5] == 'Yes' and MOUSER.get(row[0], ('', '', ''))[1]:
+        lines.setdefault(MOUSER[row[0]][1], []).append(row[0])
+rng = lambda col: 'BOM!$%s$%d:$%s$%d' % (col, H + 1, col, last)
+for i, (mno, refs) in enumerate(lines.items()):
+    r = OH + 1 + i
+    mo.cell(r, 1, mno)
+    mo.cell(r, 2, '=SUMIFS(%s,%s,A%d,%s,"Yes")*$B$3' % (rng('B'), rng('M'), r, rng('F')))
+    mo.cell(r, 3, ', '.join(refs))
+    mo.cell(r, 4, MOUSER[refs[0]][0])
+    mo.cell(r, 5, MOUSER[refs[0]][2])
+    style_row(mo, r, 5)
+    if not MOUSER[refs[0]][2].startswith('In stock'):
+        mo.cell(r, 5).font = Font(name=F, size=9, bold=True, color='9C0006')
+n = OH + len(lines) + 2
+missing = [row[0] for row in BOM if row[5] == 'Yes' and row[0] in MOUSER and not MOUSER[row[0]][1]]
+mo.cell(n, 1, 'Not on this list: %sH1/H2, PCB, covers, M2 screws and nuts (not from Mouser).'
+        % ('%s (no Mouser part meets the spec, see the BOM sheet); ' % ', '.join(missing) if missing else '')
+        ).font = Font(name=F, size=9, italic=True)
+mo.freeze_panes = 'A%d' % (OH + 1)
 
 rv = wb.create_sheet('Design review')
 rv['A1'] = 'Design review rev 0.5: datasheet and EEVblog forum recommendations (rev 0.4 findings #1, #2, #6 applied)'

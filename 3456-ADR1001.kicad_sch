@@ -3638,7 +3638,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "102"
+		(property "Value" "100"
 			(at 147.32 121.92 0)
 			(effects
 				(font
@@ -3674,7 +3674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Spec" "RISET, foil 0.2 ppm/K (e.g. Vishay Y1629 / VFCP 0805), next to U1 under the cap; Iz ~4 mA at 70 C"
+		(property "Spec" "RISET, thin film 0.1 % 5 ppm/K (TNPU0805100RBZEN00), next to U1; Iz ~4 mA at 70 C"
 			(at 144.78 120.65 0)
 			(effects
 				(font

@@ -3912,7 +3912,7 @@
 				)
 			)
 		)
-		(property "Value" "102"
+		(property "Value" "100"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -3948,7 +3948,7 @@
 				)
 			)
 		)
-		(property "Spec" "RISET, foil 0.2 ppm/K (e.g. Vishay Y1629 / VFCP 0805), next to U1 under the cap; Iz ~4 mA at 70 C"
+		(property "Spec" "RISET, thin film 0.1 % 5 ppm/K (TNPU0805100RBZEN00), next to U1; Iz ~4 mA at 70 C"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
