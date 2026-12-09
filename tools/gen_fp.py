@@ -2,9 +2,11 @@
 """Project footprints: Molex KK 254 PCB receptacles (22-17-2022/3032/2052) used BOTTOM ENTRY, and ADR1001 LCC-20.
 
 KK receptacle geometry follows the SamacSys 22-17-2052 footprint: solder tails (plated, 1.07 mm drill) on the
-pin row, and non-plated 1.78 mm entry holes 3.81 mm away through which the A20 header pins come up from the
-bottom into the receptacle mounted on the top layer.
-NOTE: on the original A25 photo the entry-hole to tail distance looks closer to ~4.8 mm -> measure before layout.
+pin row, and 1.78 mm entry holes 3.81 mm away through which the A20 header pins come up from the bottom into
+the receptacle mounted on the top layer. SamacSys leaves the entry holes non-plated; here they are plated and carry
+the same pin number as the tail, so a wire can also be soldered at the front, as on the HP A25.
+The 3.81 mm offset matches the EleDes 3458A A9 board (same 22-17-2052, built and fitted in a 3458A):
+https://github.com/EleDes/3458A_A9_REF_PCB_KICAD
 """
 import os
 import shutil
@@ -20,7 +22,7 @@ STEPS = {
     '22-17-2052': f'{DL}/LIB_22-17-2052/22-17-2052/3D/22-17-2052.stp',
     'ADR1001AEZ': f'{DL}/ADR1001AEZ/3D/ADR1001AEZ.stp',
 }
-ENTRY_OFFSET = 3.81   # entry hole row relative to tail row (SamacSys); A25 photo suggests ~4.8 mm
+ENTRY_OFFSET = 3.81   # entry hole row relative to tail row (SamacSys, EleDes 3458A A9 board)
 
 
 def U():

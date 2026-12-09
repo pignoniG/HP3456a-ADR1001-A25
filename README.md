@@ -72,9 +72,13 @@ sheets *BOM* and *Design review*).
 
 ## Still to be confirmed
 
-- **Connector positions.** The P25 column is 22.86 mm (0.9") from P24 according to the A20 locator. The distance
-  from the KK entry holes to the solder tails is 3.81 mm in the vendor footprint. A photo of the original A25
-  suggests about 4.8 mm.
+- **Connector positions.** The P25 column is 22.86 mm (0.9") from P24 according to the A20 locator. Still to be
+  checked: where the A20 header pins sit relative to the board outline and the M3 holes, and that pin 1 of each
+  connector lines up with pin 1 of the HP header.
+  The KK footprint itself is settled. The entry holes are 3.81 mm from the solder tails, as in the vendor footprint
+  and in the [3458A A9 reference board by EleDes](https://github.com/EleDes/3458A_A9_REF_PCB_KICAD). That board
+  uses the same Molex 22-17-2052, and was built and fitted in a 3458A. The ~4.8 mm read from a photo of the
+  original A25 was most likely a misreading.
 - **Mounting holes.** The two M3 eyelets (H1, H2, about 26.1 x 32.7 mm apart) are estimated from a photo.
 - **Mechanical fit.** The board grows 16 mm beyond the original outline at the top edge. Check the room for the
   6 mm cap above the board and for 3.1 mm below it under U1.
@@ -120,6 +124,7 @@ download them yourself and save them as `3dmodels/22-17-2022.stp`, `3dmodels/22-
 - EEVblog: [ADR1001 - Ovenized Voltage Reference System](https://www.eevblog.com/forum/metrology/adr1001-ovenized-voltage-reference-system/)
 - EEVblog: [Getting 7 1/2 digits from HP 3456A; replace LM399 reference with ADR1399?](https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/)
 - HP 3456A Operating and Service Manual (A20 and A25 schematics and component locators)
+- EleDes: [3458A A9 reference board in KiCad](https://github.com/EleDes/3458A_A9_REF_PCB_KICAD) (same Molex KK 254 bottom-entry receptacles)
 
 ## Licence
 
