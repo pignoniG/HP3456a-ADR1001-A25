@@ -1,0 +1,26 @@
+LTspice simulation of the A25 ADR1001 board (2026-12-07). Run with Windows LTspice 26 in the CrossOver bottle "Tina": ./run.sh deck.cir
+The Mac LTspice 17.2.4 cannot run the ADR1001 model.
+
+ADR1001 model port order (from ADI example netlist + probe tests, NOT the datasheet pin numbers):
+ ISET TSET REF6P6_F REF6P6_S VDIN INV2 INV1 BUF_S VDOUT BUF_INP BUF_F BUF_GND REF_GND HTR_GND HTR_ILIM HTR_IN VIN PWRGD TCHIP(sim, V = deg C)
+
+Model limitations found:
+ - grounds must be SPICE node 0, HTR_GND must equal REF_GND (EZ thread 597589: ADI confirms model bug with negative heater supply)
+   -> decks use node 0 = ZGND, RG = meter REFGND; heater current moved to the -15 V rail by F1/F3.
+ - buffer latches dead after any current-limit overload (>~15 mA, even in ADI's standard circuit) - treated as model artefact.
+   Start-up with VIN tied to the meter rails always passes through such an overload, so a25_common.inc feeds the chip VIN/HTR_IN
+   from ZGND-referenced sources (VVC, VHC) and copies the currents into the real network (F2, F3).
+ - ADA4522 chopper model has no DC op point -> ealoop.cir uses a linear macro (GBW 3 MHz) for AC loop gain; transients use ADI's model.
+
+Decks: dc.cir (warm-up, DC point), stab.cir (ZGND steps), ea.cir (-12Va load step, real ADA4522), ealoop.cir (U2/Q501 loop gain),
+ seq2.cir + a25v2.inc (power-up sequencing with VIN gate idea; model latches, see above).
+Q501 stage from schematic 5B: PNP follower, collector R512 390R to -18 V + C506 0.1u, CR503 9.09 V, CR502.
+
+Rev 0.5 (R13 47R -> 1.0k off the island, C4 100n -> 2.2u, C14 4.7u): a25_rev05.inc (= a25_common.inc with R13 {r13} and the chip
+VIN current drawn by B2 only once V(VIN) >= 9 V; with a 1k feed the ideal F2 sink would drag VIN negative at power-up).
+seq5.cir via runcases.py, 2026-12-07:
+ both rails together / -15 V first / slow 50 ms ramps: ZGND -7.002 V, VIN 15.57 V above ZGND, I(R13) 6.43 mA, I(R8) 9.92 mA,
+   ZGND never above REFGND, I(R13) peak 10-16 mA (rev 0.4: 37.5 mA), I(C4) peak after 1 ms 1.6 mA.
+ +15 V 50 ms before -15 V: D2 holds ZGND at REFGND + 0.31 V (rev 0.4: 0.32 V), I(C4) peak 8.8 mA; the model buffer then stays
+   latched (ZGND -9.46 V), exactly as rev 0.4 (-9.41 V) = the known model artefact above, not a rev 0.5 change.
+ The ~0.66 A I(C4) at t < 20 us is the 'startup' ramp of the ideal sources (rev 0.4 shows 53 mA there), not a board current.

@@ -1,0 +1,9 @@
+* -12Va loop: 1 mA load step on -12Va after warm start
+.param tr=1m trn=1m tdp=0 tdn=0 vinz=21.65 vhz=22
+.param c1=100n c2=1u r8=806 c4=100n c4b=10u dcl=1 c10=39p cld=1u c9=1p r11=1m
+.param tstep1=100 tstep2=100 tstep3=100 tstep4=0.30 dvp=0 dvn=0 dit=0 dim=1m
+.include a25_common.inc
+.save V(RG) V(M12VA) V(EA_OUT)
+.options plotwinsize=0
+.tran 0 0.305 0 0.2u startup
+.end

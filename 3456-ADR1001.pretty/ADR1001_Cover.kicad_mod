@@ -1,0 +1,11 @@
+(footprint "ADR1001_Cover"
+	(version 20241229) (generator "gen_cover3d") (generator_version "9.0")
+	(layer "F.Cu")
+	(descr "3D display only: printed cover (top) and bottom plate of the ADR1001 island, from tools/gen_cover3d.py. Place at the island centre. Not a part: board only, excluded from BOM and position files.")
+	(tags "cover display")
+	(property "Reference" "COV1" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "8a5ae5eb-eaf5-48d1-b418-93db44ac27cc") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "ADR1001 cover" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "36a81c3d-31bd-41cf-a2f9-064424c84f87") (effects (font (size 1 1) (thickness 0.15))))
+	(attr board_only exclude_from_pos_files exclude_from_bom)
+	(model "${KIPRJMOD}/3dmodels/ADR1001_cover_top.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+	(model "${KIPRJMOD}/3dmodels/ADR1001_cover_bottom.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)

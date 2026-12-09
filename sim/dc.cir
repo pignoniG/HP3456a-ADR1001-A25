@@ -1,0 +1,28 @@
+* warm-up and DC operating point (node 0 = ZGND, RG = meter REFGND)
+.param tr=1m trn=1m tdp=0 tdn=0 c4b=0.1p dcl=1e-9 tstep1=100 tstep2=100 tstep3=100 dvp=0 dvn=0 dit=0
+.param vinz=21.65 vhz=22 c2=1u c4=10u r8=806 c10=39p cld=1u
+.include a25_common.inc
+.save V(RG) V(VIN) V(REF6P6) V(FB) V(TAP) V(EA_OUT) V(M12VA) V(PWRGD) V(TCHIP) I(R8) I(R13) I(R2) I(R5) I(R6) I(V15) I(V15N) I(V18N) V(EA_P) I(VHG) Ix(XU1:BUF_F)
+.tran 0 8 0 startup
+.meas tran zgnd FIND -V(RG) AT=7.9
+.meas tran m12va FIND V(M12VA,RG) AT=7.9
+.meas tran vin_z FIND V(VIN) AT=7.9
+.meas tran ref_z FIND V(REF6P6) AT=7.9
+.meas tran ir8 FIND I(R8) AT=7.9
+.meas tran ir13 FIND I(R13) AT=7.9
+.meas tran ir5 FIND I(R5) AT=7.9
+.meas tran iheat FIND I(VHG) AT=7.9
+.meas tran tchip FIND V(TCHIP) AT=7.9
+.meas tran pwrgd FIND V(PWRGD,RG) AT=7.9
+.meas tran eaout FIND V(EA_OUT,RG) AT=7.9
+.meas tran tapdiff FIND V(TAP,EA_P) AT=7.9
+.meas tran i15 FIND I(V15) AT=7.9
+.meas tran i15n FIND I(V15N) AT=7.9
+.meas tran i18n FIND I(V18N) AT=7.9
+.meas tran ihpk MAX I(VHG) FROM 0 TO 8
+.meas tran zgext MIN V(RG) FROM 0 TO 8
+.meas tran zgext2 MAX V(RG) FROM 0 TO 8
+.meas tran m12min MIN V(M12VA,RG) FROM 0 TO 8
+.meas tran m12max MAX V(M12VA,RG) FROM 0 TO 8
+.meas tran tpg WHEN V(PWRGD,RG)=5 RISE=1
+.end

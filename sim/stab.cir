@@ -1,0 +1,27 @@
+* small-signal steps after warm start (node 0 = ZGND, RG = REFGND)
+.param tr=1m trn=1m tdp=0 tdn=0 vinz=21.65 vhz=22
+.param c1=100n c2=1u r8=806 c4=100n c4b=10u dcl=1 c10=39p cld=1u c9=1p r11=1m
+.param tstep1=0.56 tstep2=0.52 tstep3=0.48 tstep4=0.60 dvp=0.1 dvn=0.1 dit=100u dim=1m
+.include a25_common.inc
+.save V(RG) V(M12VA) V(EA_OUT) V(TAP) V(EA_P)
+.tran 0 0.64 0 2u startup
+.options plotwinsize=0
+* ZGND (= -V(RG)) response to 100 uA injected into ZGND at 0.48
+.meas tran z0 FIND V(RG) AT=0.4799
+.meas tran zpk_i MAX V(RG) FROM 0.48 TO 0.50
+.meas tran zmn_i MIN V(RG) FROM 0.48 TO 0.50
+.meas tran z1 FIND V(RG) AT=0.519
+* -15 V step +0.1 V at 0.52
+.meas tran zpk_n MAX V(RG) FROM 0.52 TO 0.54
+.meas tran zmn_n MIN V(RG) FROM 0.52 TO 0.54
+.meas tran z2 FIND V(RG) AT=0.559
+* +15 step at 0.56
+.meas tran zpk_p MAX V(RG) FROM 0.56 TO 0.58
+.meas tran zmn_p MIN V(RG) FROM 0.56 TO 0.58
+.meas tran z3 FIND V(RG) AT=0.599
+* -12Va load step 1 mA at 0.60
+.meas tran m0 FIND V(M12VA,RG) AT=0.5999
+.meas tran mpk MAX V(M12VA,RG) FROM 0.60 TO 0.62
+.meas tran mmn MIN V(M12VA,RG) FROM 0.60 TO 0.62
+.meas tran m1 FIND V(M12VA,RG) AT=0.639
+.end

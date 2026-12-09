@@ -1,0 +1,24 @@
+# KiCad local and temporary files
+*.kicad_prl
+*.lck
+~*.lck
+fp-info-cache
+*-backups/
+_autosave-*
+\#auto_saved_files\#
+*.bak
+
+# Vendor 3D models (SamacSys / Component Search Engine): their licence does not allow redistribution.
+# Download them yourself and put them in 3dmodels/ (see README).
+3dmodels/*.stp
+3dmodels/*.step
+
+# LTspice outputs
+sim/*.raw
+sim/*.db
+sim/*.log
+
+# Drafts and OS files
+eevblog_post*.txt
+.DS_Store
+__pycache__/

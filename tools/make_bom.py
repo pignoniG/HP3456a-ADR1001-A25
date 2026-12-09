@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Write doc/3456-ADR1001_BOM_rev0.5.xlsx: BOM with criticality colouring, design review and sources.
+Content is maintained here (not generated from the schematic) because it carries review notes."""
+import os
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
+PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(PROJ, 'doc', '3456-ADR1001_BOM_rev0.5.xlsx')
+EEV = 'https://www.eevblog.com/forum/metrology/adr1001-ovenized-voltage-reference-system/'
+
+def m(msg):
+    return '%smsg%s/#msg%s' % (EEV, msg, msg)
+
+F = 'Arial'
+FILL = {'CRITICAL': PatternFill('solid', fgColor='F4C7C3'), 'IMPORTANT': PatternFill('solid', fgColor='FCE8B2'),
+        'STANDARD': None, 'PROPOSED': PatternFill('solid', fgColor='D9EAD3')}
+SEV = {'HIGH': PatternFill('solid', fgColor='F4C7C3'), 'MEDIUM': PatternFill('solid', fgColor='FCE8B2'),
+       'LOW': PatternFill('solid', fgColor='FFF2CC'), 'OK': PatternFill('solid', fgColor='D9EAD3'),
+       'INFO': PatternFill('solid', fgColor='E8EEF7')}
+HEAD = PatternFill('solid', fgColor='1F3864')
+thin = Side(style='thin', color='BFBFBF')
+BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+# ref, qty, value, function, package, fitted, location, criticality, why it matters, required spec, suggested part, review
+BOM = [
+    ('U1', 1, 'ADR1001AEZ', 'Ovenized buried-zener reference, mounted "upside down": BUF_F = meter REFGND, chip ground floats at ZGND = -6.96 V',
+     'LCC-20 (E-20-1)', 'Yes', 'Island, top', 'CRITICAL',
+     'Is the meter reference. Heated TC 0.2 ppm/K typ, 6.6 V noise ~0.6 uVpp, aging -3 ppm/200 h and -5 ppm/1000 h typ; solder shift (SHR) up to 80 ppm.',
+     'Genuine ADI part from an authorised distributor. Output window 6.491-6.702 V at RISET 102 ohm, 70 C.',
+     'Analog Devices ADR1001AEZ',
+     'Solder ONCE (hot plate or hot air), no rework, wash. Burn in >= 1000 h before the final calibration. Units differ in popcorn noise (Andreas): buy two if possible.',
+     '#1, #10, #14, #15'),
+    ('U2', 1, 'ADA4522-1', 'Error amplifier (replaces U501 OP07): compares ZGND with the A20 fine-line tap, drives Q501 on A20',
+     'SOIC-8', 'Yes', 'Main board, top', 'CRITICAL',
+     'Its offset adds directly to ZGND vs. tap: 5 uV max, drift 22 nV/K max (0.003 ppm/K). Input current noise 16 pApp x ~25 kohm tap = ~0.4 uVpp.',
+     'Zero-drift, IB <= 0.5 nA (-40..85 C), 55 V supply (runs on PGND / -18 V). Do not substitute without re-running the loop simulation (sim/ea*.cir).',
+     'Analog Devices ADA4522-1ARZ', '', '#8'),
+    ('R5', 1, '1.00k', 'Gain resistor Ra, BUF_F (pad, Kelvin) to BUF_S; gain = 1 + R5/R6 = 1.050', '0805', 'Yes', 'Island, top', 'CRITICAL',
+     'Output moves by 0.048 x the R5/R6 ratio change: two +-2 ppm/K parts mismatch by at most 4 ppm/K = 0.19 ppm/K at the output (same-batch tracking is usually much better); 20 ppm ratio drift = 1 ppm.',
+     'TCR <= +-2 ppm/K (or tracking <= 2 ppm/K with R6), tolerance <= 0.1 %, long-term drift <= 25 ppm/year. Same type and maker as R6.',
+     'Vishay TNPU08051K00AWEN00 (thin film, 0.05 %, +-2 ppm/K; <= 0.05 % after 1000 h at P70). Upgrade: Vishay Foil Resistors VFCP0805 (Z-foil).',
+     'rev 0.5 (2026-12-09): 1.10k -> 1.00k so both gain resistors come from the TNPU +-2 ppm/K range. ZGND 6.82-7.04 V, still inside the A20 window (#10).', '#11'),
+    ('R6', 1, '20.0k', 'Gain resistor Rb, BUF_S to REF_GND pins 14/15 (Kelvin)', '0805', 'Yes', 'Island, top', 'CRITICAL',
+     'Ratio pair with R5 (see R5).', 'As R5.', 'Vishay TNPU080520K0AWEN00 (20 kohm is the top of the +-2 ppm/K range). Upgrade: VFCP0805.', '', '#11'),
+    ('R1', 1, '102', 'RISET: sets the zener current (~4 mA at 70 C)', '0805', 'Yes', 'Island, top', 'IMPORTANT',
+     'Output sensitivity ~1/267 (datasheet) to ~1/390 (forum: -250..-340 uV/ohm at 10 V) of the R1 change: 10 ppm/K gives <= 0.04 ppm/K. 102 ohm is the datasheet trim condition.',
+     '102 ohm exactly, TCR <= 5 ppm/K, 0.1 %, low noise.',
+     'Vishay Foil Resistors VFCP0805 (foil, as on the ADI evaluation board) or Vishay TNPU0805102RAZEN00 (0.05 %, +-5 ppm/K; the +-2 ppm/K grade starts at 500 ohm).', '', '#10'),
+    ('C1', 1, '100n', 'CFB across R5 (BUF_F to BUF_S)', '1206', 'Yes', 'Island, top', 'IMPORTANT',
+     'Sits in the feedback divider at the reference output: dielectric absorption, piezo (microphonic) noise and leakage would show up in the output.',
+     'C0G/NP0 50 V (or PPS/PEN film). Never X7R/X5R.',
+     'e.g. TDK C3216C0G1H104J160AA or Murata GRM31C5C1H104JA01 (verify stock).', '', ''),
+    ('C2', 1, '1u', 'Buffer load capacitor at BUF_F (to ZGND)', '1206', 'Yes', 'Island, top', 'IMPORTANT',
+     'Datasheet: >= 0.2 uF effective near BUF_F for stability; forum model unstable above ~10 ohm ESR. X7R is ferroelectric (microphonic; the 3456A has a fan).',
+     'Now: 1 uF X7R 50 V 1206 (about 0.8 uF left at 7 V). Better: 1 uF PPS/PEN film if a larger footprint fits.',
+     'X7R 50 V 1206 (any major maker) or SMD PPS/PEN film 1 uF >= 16 V.', 'Consider film (footprint change).', '#3'),
+    ('C3', 1, '1u', 'Optional BUF_INP noise filter to ZGND (with R7 >= 1 kohm)', '1206', 'DNP', 'Island, top', 'IMPORTANT',
+     'Its leakage flows through R7 and appears directly as an offset: an X7R (~10 nA) would give ~10 uV = 1.5 ppm.',
+     'Film only (PET/PEN/PP), >= 16 V. Fit only together with R7 >= 1 kohm (REF6P6 may drive 1 nF at most).',
+     'SMD PEN/PPS film 1 uF.', 'Optional: fit with R7 = 1.00k.', '#12'),
+    ('R7', 1, '0', 'BUF_INP feed from REF6P6', '0805', 'Yes', 'Island, top', 'IMPORTANT',
+     'With C3 fitted it becomes a filter resistor in the reference path.',
+     '0 ohm jumper now. For the filter option: 1.00 kohm thin film, 0.1 %, <= 25 ppm/K.',
+     '0 ohm, or Vishay TNPU0805 / any 0.1 % 25 ppm thin film 1.00k.', 'Optional: 1.00k with C3.', '#12'),
+    ('C10', 1, '39p', 'U2 loop compensation, out to -in (= original C501)', '0805', 'Yes', 'Main board, top', 'IMPORTANT',
+     'Sets the U2/Q501 loop phase margin (> 55 deg in LTspice).', 'C0G/NP0 50 V, 5 %.', 'Any C0G 0805.', '', ''),
+    ('C4', 1, '2.2u', 'VIN bypass to ZGND at U1 pin 19', '0805', 'Yes', 'Island, top', 'IMPORTANT',
+     'Datasheet asks for >= 1 uF at VIN, close to the pin. ~15 V across it.', 'X7R 50 V 0805 (about 1.2 uF left at 15 V DC bias).',
+     'e.g. TDK C2012X7R1H225K125AC (verify stock).', 'rev 0.5: 100n -> 2.2u (power-up checked, sim/seq5.cir).', '#2'),
+    ('C14', 1, '4.7u', 'HTR_IN to HTR_GND bypass at U1 pins 18/16', '1206', 'Yes', 'Island, top', 'IMPORTANT',
+     'Datasheet asks for >= 1 uF on HTR_IN and an equal bypass on a level-shifted HTR_GND; 30 V across it.',
+     'X7R 50 V 1206 (about 1.5 uF left at 30 V DC bias). Do not use a 35 V part.',
+     'e.g. TDK C3216X7R1H475K160AC (verify stock).', 'rev 0.5: 100n 0805 -> 4.7u 1206.', '#2'),
+    ('R13', 1, '1.0k', 'VIN dropping and filter resistor from +15 V, off the island next to R8', '0805', 'Yes', 'Main board, bottom', 'IMPORTANT',
+     'Puts VIN ~15 V above ZGND (the datasheet Table 10 condition) instead of ~22 V: U1 dissipation ~125 mW instead of ~168 mW, about +5 C of regulation margin. Its own ~45 mW stays off the island.',
+     '1 %, >= 0.125 W (45 mW; ~15 mA for ~10 ms at power-up).', 'Any thick film 1 % 0805.',
+     'rev 0.5: 47 ohm on the island -> 1.0k off the island (does the job of the proposed R14).', '#1'),
+    ('C13', 1, '10u', 'VIN bulk, returned to REFGND; with R13 a ~11 ms filter', '1206', 'Yes', 'Island, top', 'STANDARD',
+     '~15 V across it at ~70 C: mind DC-bias derating.', 'X7R >= 25 V (50 V preferred), <= 1.8 mm thick.', 'Any X7R 1206.',
+     'Layout 2026-12-08: moved onto the island next to C4.', ''),
+    ('C5, C6', 2, '1u', '+15 V / -15 V heater supply bypass to PGND, under U1', '1206', 'Yes', 'Island, bottom', 'IMPORTANT',
+     'They sit in the 2.3 mm pocket of the bottom plate: a taller part will not fit. Bulk; the local bypass across the heater is C14.',
+     'X7R 50 V, thickness <= 1.8 mm (1.6 mm nominal).', 'e.g. Murata GRM31CR71H105KA61L (1.6 +/- 0.2 mm, verify stock).',
+     'Layout 2026-12-08: moved to the island bottom side, PGND pour on B.Cu.', ''),
+    ('C11', 1, '1u', '-18 V bypass (= original C500)', '1206', 'Yes', 'Main board, bottom', 'STANDARD', '', 'X7R 50 V.', 'Any X7R 1206.', '', ''),
+    ('C12', 1, '100n', '-18 V bypass at U2', '0805', 'Yes', 'Main board, bottom', 'STANDARD', '', 'X7R 50 V.', 'Any X7R 0805.', '', ''),
+    ('C9', 1, '1u', 'Optional filter at U2 + input (with R10)', '1206', 'DNP', 'Main board, top', 'STANDARD',
+     'Not needed with R10 = 1k.', 'Film if ever fitted.', '', '', ''),
+    ('R2', 1, '10', 'RILIM: heater current limit (~58 mA at start-up)', '0805', 'Yes', 'Island, top', 'STANDARD',
+     'Bring-up test point: heater current = V(R2) / 10 ohm. It must stay clearly above zero in a warm meter.',
+     '1 %, >= 0.125 W (34 mW during warm-up).', 'Any 1 % 0805.', '', '#1'),
+    ('R3', 1, '79k', 'TSET to REF6P6: 60 C oven', '0805', 'DNP', 'Island, top', 'STANDARD',
+     'Not usable here (would lower the regulation margin).', '1 % thin film if ever fitted (TSET resistor effects are attenuated ~5500x).', '', '', '#1'),
+    ('R4', 1, '63k', 'TSET to REF_GND: 90 C oven', '0805', 'DNP', 'Island, top', 'STANDARD',
+     'Fallback if the heater current measures too low: +20 C margin, at the cost of more aging.',
+     '1 % thin film if fitted.', '', 'Fallback for #1.', '#1'),
+    ('R8', 1, '806', 'Pull-down ZGND to -15 V: ~10 mA, buffer sinks ~3.2 mA', '1206', 'Yes', 'Main board, bottom', 'STANDARD',
+     '80 mW dissipation, kept off the island. TCR uncritical (100 ppm/K changes the sink current by ~1 uA/K).',
+     '1 %, 0.25 W.', 'Any thick film 1 % 1206.', '', '#9'),
+    ('R10', 1, '1k', 'U2 + input series resistor (ZGND sense)', '0805', 'Yes', 'Main board, top', 'STANDARD',
+     'IB x 1 kohm is negligible.', '1 % thin film.', 'Any thin film 0805.', '', ''),
+    ('R11', 1, '0', 'Series option to Q501 base', '0805', 'Yes', 'Main board, top', 'STANDARD', '', '0 ohm jumper.', '', '', ''),
+    ('R12', 1, '8.66k', 'Load of the A20 +12 V buffer U505 (= original R500)', '0805', 'Yes', 'Main board, top', 'STANDARD',
+     'Same function as the original part.', '1 % thin film, <= 50 ppm/K.', 'Any thin film 0805.', '', ''),
+    ('D2', 1, 'BAT54J', 'Power-up clamp ZGND to REFGND', 'SOD-323F', 'Yes', 'Island, top', 'STANDARD',
+     'Its reverse leakage at 7 V (uA when hot) only loads the buffer: negligible.', 'Schottky, SOD-323F.', 'Nexperia BAT54J', '', ''),
+    ('J1', 1, 'P24', 'Molex KK 254, 5 way, female bottom entry', 'Through hole', 'Yes', 'Main board, top', 'STANDARD',
+     '', 'As the original A25.', 'Molex 22-17-2052', '', ''),
+    ('J2', 1, 'P25A', 'Molex KK 254, 2 way, female bottom entry', 'Through hole', 'Yes', 'Main board, top', 'STANDARD',
+     '', 'As the original A25.', 'Molex 22-17-2022', '', ''),
+    ('J3', 1, 'P25B', 'Molex KK 254, 3 way, female bottom entry', 'Through hole', 'Yes', 'Main board, top', 'STANDARD',
+     '', 'As the original A25.', 'Molex 22-17-3032', '', ''),
+    ('H1, H2', 2, 'M3 eyelet', 'Plated mounting eyelets, no net (as HP original)', 'Pad', 'Yes', 'Main board', 'STANDARD',
+     '', 'Reuse the original A25 mounting hardware.', '', '', ''),
+    ('PCB', 1, 'rev 0.5', '4-layer FR4 1.6 mm, milled island slot 1.6 mm, single bridge', '', 'Yes', '', 'IMPORTANT',
+     'TSET (U1 pin 3) floats: flux or humidity leakage moves the oven set point (100 Mohm = ~0.3 ppm).',
+     'ENIG finish. Wash after assembly: no flux residue under U1.', '', '', '#7'),
+    ('COVER-T', 1, 'Top cover', 'SLS PA12, mech/adr1001_cover_top.stl', '', 'Yes', 'Island, top', 'IMPORTANT',
+     'Keeps air drafts off the solder joints (thermocouple noise). PA12 only slows humidity changes.',
+     'Print as exported (6 mm tall, 4.5 mm cavity). The wall rests on the bridge and plugs fill the round slot ends.', '', 'rev 0.5: 10 -> 6 mm, bridge sealed.', '#6'),
+    ('COVER-B', 1, 'Bottom plate', 'SLS PA12, mech/adr1001_cover_bottom.stl', '', 'Yes', 'Island, bottom', 'STANDARD',
+     'A 2.3 mm pocket under U1 holds C5/C6: the plate reaches 3.1 mm below the board there, 1.2 mm elsewhere.',
+     'Print as exported; its plugs close the slot ends from below.', '', 'rev 0.5: slot-end plugs; pocket + bump for C5/C6.', '#6'),
+    ('H3, H4', 2, 'M2 x 8', 'Cover screw holes; countersunk screw from the bottom plate into the nut pocket', '', 'Yes', '', 'STANDARD',
+     '', 'ISO 10642 (hex socket) or ISO 7046 (Phillips), steel or stainless.', '', '', ''),
+    ('NUT', 2, 'M2', 'Hex nut in the top-cover boss pocket', '', 'Yes', '', 'STANDARD', '', 'ISO 4032 (4.0 mm across flats, 1.6 mm thick).', '', '', ''),
+]
+
+# no, severity, topic, finding, evidence, recommendation
+REVIEW = [
+    (1, 'MEDIUM', 'Thermal regulation margin (improved in rev 0.5, verify at bring-up)',
+     'U1 loses oven regulation once its own dissipation alone heats it to 70 C. Rev 0.4: VIN ~21.6 V above ZGND (146 mW) + buffer sink 22 mW = ~168 mW, ~20 C self-heating, regulation lost above ~50 C around the chip (~40 C at 180 C/W with the cover). Rev 0.5 (R13 1.0k): VIN ~15.2 V above ZGND, ~125 mW, ~15 C: regulation to ~55 C (~47 C at 180 C/W). The 3456A runs warm inside, so this still needs a measurement.',
+     'Datasheet Rev 0, Table 10 and text: 15 V x 6.74 mA = 95 mW self-heats ~11 C, so a 70 C setting deregulates at ~59 C ambient; "set TCHIP as low as the system can tolerate".',
+     'Done in rev 0.5: R13 47 ohm -> 1.0 kohm, moved off the island (LTspice seq5: VIN 15.6 V above ZGND, ZGND -7.002 V). At bring-up, measure V(R2) (heater current = V/10 ohm) in a fully warmed meter with the cover fitted; it must stay well above 0. Fallbacks: R8 909 ohm (-7 mW, see #9) or TSET 90 C (fit R4 63k).'),
+    (2, 'OK', 'Supply bypass (fixed in rev 0.5)',
+     'Rev 0.4 had 100 nF for C4 (VIN) and C14 (HTR_IN-HTR_GND). Rev 0.5: C4 2.2 uF X7R 50 V 0805 (~1.2 uF at 15 V), C14 4.7 uF X7R 50 V 1206 (~1.5 uF at 30 V).',
+     'Datasheet: bypass VIN and HTR_IN with >= 1 uF as close to the pins as possible; bypass a level-shifted HTR_GND equivalently.',
+     'Done. LTspice sim/seq5.cir: with R13 1k the C4 charging current stays below 2 mA (9 mA with +15 V 50 ms ahead of -15 V) and ZGND never rises above REFGND except where D2 clamps it (+0.31 V, as in rev 0.4).'),
+    (3, 'LOW', 'Output capacitor C2 dielectric',
+     'C2 1 uF X7R works (>= 0.2 uF needed) but X7R is ferroelectric: microphonic, high dielectric absorption. The 3456A fan vibrates the board.',
+     'Datasheet: >= 0.2 uF near BUF_F, tested with WIMA film up to 38 uF. Forum: model unstable above ~10 ohm ESR (' + m('4579339') + '); Kleinstein and tszaboo on X7R microphonics.',
+     'Prefer 1 uF PPS/PEN film (larger footprint). If it stays X7R, keep 50 V 1206 so DC-bias loss is small.'),
+    (4, 'OK', 'Upside-down use, buffer sinking, heater at +-15 V',
+     'Nobody on EEVblog has published this topology. All operating points are inside the datasheet: buffer sinks ~3.2 mA (sink load regulation specified for -8..0 mA, -14..+18 uV/mA; sink limit 11-13 mA); 30 V across the heater (abs max 36 V; HTR_GND characterised to -22 V); VIN-REF_GND ~15.2 V and VIN-HTR_GND ~23.3 V in rev 0.5 (abs max 36 V; line rejection specified 9-30 V).',
+     'Datasheet Rev 0 tables 2, 5; Figure 42 (heater ground level-shifted). LTspice with the ADI model (sim/).',
+     'No change. Verify ZGND and the buffer current on the bench before fitting the board into the meter.'),
+    (5, 'OK', 'Bare 6.6 V plus external divider',
+     'The design buffers the raw 6.6 V zener with an external 1.00k/20.0k divider instead of the internal 5/10 V divider.',
+     'Forum: 5 V and 10 V modes measured noisier than the bare zener (Andreas, TiN, Jaromir); iMo proposes exactly an external divider for low output impedance (' + m('6313116') + ').',
+     'No change.'),
+    (6, 'OK', 'Cover cavity and openings (fixed in rev 0.5)',
+     'Rev 0.4: 8.5 mm cavity, slot open at both bridge ends (wall 0.3 mm above the traces, ribs stopped short). Rev 0.5: 6 mm cover (4.5 mm cavity), the wall rests on the bridge, and plugs fill the round slot ends from above and below (0.15 mm play per side).',
+     'Datasheet: air gradients across dissimilar-metal solder joints cause LF noise. Forum: a smaller cavity is better and open slots let turbulence through (iMo, ' + m('4586200') + '); a plastic cover is only a short-term humidity barrier (Kleinstein, ' + m('6238885') + ').',
+     'Done (tools/island.py TOP_H 6; tools/gen_cover.py BRIDGE_GAP 0, PLUG_CLEAR 0.15). U1 is at most 2.54 mm tall (datasheet outline), so ~2 mm stays above it. Optional: aluminium tape over the cover as a diffusion barrier.'),
+    (7, 'LOW', 'TSET pin floats (70 C default)',
+     'Leakage from TSET to its neighbours moves the oven set point: 100 Mohm to REF6P6 shifts TCHIP ~0.008 C, i.e. ~0.3 ppm via the 36 ppm/C unheated TC.',
+     'Datasheet: a 20 ppm TSET-resistor change moves TCHIP ~0.0001 C (0.0036 ppm).',
+     'Wash the board thoroughly; no flux residue under U1. Keep the area dry (the cover helps). Since the 2026-12-08 layout the +15 V / -15 V traces to the C5/C6 vias run under the U1 body (tented vias ~3 mm from TSET), so washing under U1 matters more.'),
+    (8, 'LOW', 'Error-amplifier current noise and bias',
+     'The U2 - input sees the A20 fine-line tap, ~25 kohm. ADA4522 current noise 16 pApp gives ~0.4 uVpp; IB (500 pA max) gives up to 12.5 uV of offset that calibration removes; its change with temperature stays below ~0.2 ppm. The original OP07 had similar current noise.',
+     'ADA4522 datasheet; A20 divider model (3456A_75digit/noise_test/ref_divider_range.py). Forum: Kleinstein recommends RC filtering ahead of chopper amplifiers.',
+     'No change. Check -12Va noise after the build.'),
+    (9, 'OK', 'Pull-down R8 and buffer current',
+     'R8 806 ohm sets ~10 mA; the chip takes ~6.7 mA at VIN, the buffer sinks the rest (~3.2 mA, 22 mW). R8 (80 mW) is off the island.',
+     'Datasheet sink specs (see #4).',
+     'No change. Optional: 909 ohm would cut the sink to ~2.1 mA and save ~7 mW in the chip.'),
+    (10, 'OK', 'RISET and output window',
+     'R1 = 102 ohm is the datasheet trim condition (forum builds used 109-120 ohm for 10 V). With R5/R6 = 1.00k/20.0k (gain 1.050) ZGND = 6.82-7.04 V (typ 6.96 V), inside the A20 window 6.768-7.157 V with 48 mV to spare at the low end and 120 mV at the top (1.10k gave 6.85-7.07 V). The 0.05 % resistor tolerance (+-0.3 mV) and SHR (80 ppm) are negligible against the window.',
+     'Datasheet Table 1; forum RISET sensitivity -250..-340 uV/ohm at 10 V (' + m('5307115') + ').',
+     'No change; foil or 5 ppm/K thin film for R1.'),
+    (11, 'OK', 'Gain resistors R5/R6',
+     'Ratio sensitivity is 0.048 (1.00k/20.0k), so the divider is far less critical than in a 10 V design, but it still sets part of the TC and aging.',
+     'Forum: Dr. Frank found the ADR1000 divider less critical than the datasheet implies.',
+     'Fitted: Vishay TNPU0805 +-2 ppm/K, 0.05 % (worst case 0.19 ppm/K at the output; R6 dissipates ~2 mW, 2 % of its rating, so load drift stays well below the 0.05 %/1000 h spec). Fit Z-foil (VFCP0805) if the board shows a temperature coefficient.'),
+    (12, 'INFO', 'Optional BUF_INP filter',
+     'R7 = 0 ohm feeds BUF_INP straight from REF6P6 (max load 1 nF), so C3 must stay unfitted unless R7 >= 1 kohm. ADI uses 2.3 kohm + 1 uF (70 Hz). Reference noise enters the 3456A at run-up frequencies (5-50 kHz).',
+     'Datasheet noise section; Kleinstein in the 3456A thread (https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/msg6384677/#msg6384677).',
+     'Optional: R7 = 1.00 kohm thin film + C3 = 1 uF film (not X7R).'),
+    (13, 'INFO', 'FR4, humidity and power-off',
+     'FR4 swelling stresses the soldered LCC. Expect ~1 ppm humidity-related moves and up to ~1 ppm after a long power-off, recovering over 1-2.5 weeks.',
+     'Datasheet: PCB cutouts per EVAL-ADR1001 / AN-82 (the island with one bridge does this). Forum: iMo would not use FR4 for top-end work (' + m('6036767') + '); Andreas after one week off (' + m('6234067') + ').',
+     'Keep the meter powered. Flex or wire-spider mounting only if sub-ppm stability is needed.'),
+    (14, 'INFO', 'Soldering, burn-in, calibration',
+     'Solder heat shifts the output (SHR up to 80 ppm); early aging is the largest drift term.',
+     'Datasheet SHR section and typical drift (-3 ppm/200 h, -5 ppm/1000 h). Forum: soldering heat effects (CalibrationGuy, Andreas).',
+     'Solder U1 once, no rework, wash. Run the meter >= 1000 h before the final calibration; check again after ~3 months.'),
+    (15, 'OK', 'U1 footprint pin order',
+     'Pads run counter-clockwise in top view, pin 1 in the middle of a side (datasheet shows the bottom view, clockwise).',
+     'Datasheet outline E-20-1. Forum: early EVAL boards had a wrong pin-1 mark (' + m('4488898') + ').',
+     'Check the package pin-1 mark against the silkscreen when placing.'),
+    (16, 'INFO', 'Outside this board (A20)',
+     'Forum suggestions for the 3456A reference path: ~100 nF filtering of the reference near R507, and replacing old LM307s in the reference inverter (OPA177/OPA205).',
+     'Kleinstein, 3456A thread (msg6384677).', 'Not part of this board; for later.'),
+    (17, 'OK', 'Layout 2026-12-08: bypass caps moved onto the island',
+     'C5/C6 now sit under U1 on the bottom: +15 V / -15 V pin-to-cap trace 18.0 / 14.5 mm -> 3.1 / 2.9 mm. C13 is on the island, so the R13/C13 filter ends at U1 (VIN pin to C13 17.6 -> 8.6 mm) and the VIN trace across the bridge is filtered. Costs: PGND crosses the bridge (7 traces instead of 6, ~15 % more bridge heat conduction); a PGND pour on the island bottom (~50 pF to the ZGND planes, harmless: ZGND is driven and has C2); +/-15 V traces and vias under the U1 body; the bottom plate now reaches 3.1 mm below the board under U1.',
+     'Datasheet layout guidance: >= 1 uF on HTR_IN and on a level-shifted HTR_GND, close to the pins.',
+     'Keep. Check there is 3.1 mm of room under the board below U1. Fit C5/C6 before U1 (no rework near U1 afterwards) and wash under U1.'),
+]
+
+SOURCES = [
+    ('ADR1001 datasheet Rev 0 (1/2024)', 'https://www.analog.com/en/products/adr1001.html', 'Local copy: ~/Downloads/adr1001.pdf'),
+    ('ADA4522-1 datasheet', 'https://www.analog.com/en/products/ada4522-1.html', 'Local copy: ~/Downloads/ada4522-1_4522-2_4522-4.pdf'),
+    ('Vishay TNPU e3 datasheet (doc 28779, rev 04-Mar-2025)', 'https://www.vishay.com/docs/28779/tnpue3.pdf', 'Local copy: ~/Downloads/tnpue3.pdf'),
+    ('EEVblog: ADR1001 - Ovenized Voltage Reference System (all 22 pages read)', EEV, 'Main source for forum findings'),
+    ('EEVblog: Lowest drift, lowest noise voltage reference (ADR1000AHZ)', 'https://www.eevblog.com/forum/metrology/lowest-drift-lowest-noise-voltage-reference/', 'Pages 1-3 read'),
+    ('EEVblog: C0G/NP0 microphonic/piezoelectric vs film', 'https://www.eevblog.com/forum/projects/c0gnp0-micro-phonicpiezoelectric-vs-film/', ''),
+    ('EEVblog: Getting 7 1/2 digits from HP 3456A; replace LM399 reference with ADR1399?', 'https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/', 'Pages 1-2 read'),
+]
+
+
+def style_row(ws, r, ncol, fill=None, italic=False, grey=False):
+    for c in range(1, ncol + 1):
+        cell = ws.cell(r, c)
+        cell.font = Font(name=F, size=9, italic=italic, color='7F7F7F' if grey else '000000')
+        cell.alignment = Alignment(wrap_text=True, vertical='top')
+        cell.border = BOX
+        if fill:
+            cell.fill = fill
+
+
+def header(ws, r, names, widths):
+    for c, (n, w) in enumerate(zip(names, widths), 1):
+        cell = ws.cell(r, c, n)
+        cell.font = Font(name=F, size=9, bold=True, color='FFFFFF')
+        cell.fill = HEAD
+        cell.alignment = Alignment(wrap_text=True, vertical='center')
+        cell.border = BOX
+        ws.column_dimensions[get_column_letter(c)].width = w
+
+
+wb = Workbook()
+ws = wb.active
+ws.title = 'BOM'
+ws['A1'] = 'HP 3456A A25 replacement (ADR1001): BOM rev 0.5 with review notes'
+ws['A1'].font = Font(name=F, size=13, bold=True)
+ws['A2'] = ('Criticality: red = CRITICAL (sets the reference value, TC or aging directly); amber = IMPORTANT (dielectric, '
+            'stability, thermal margin or noise); white = STANDARD. Grey italic = not fitted (DNP). '
+            'Red text in "Change / option" = changed in rev 0.5 or an optional change. The "Review" column points to the Design review sheet.')
+ws['A2'].font = Font(name=F, size=9, italic=True)
+ws['A2'].alignment = Alignment(wrap_text=True, vertical='top')
+ws.merge_cells('A2:M2')
+ws.row_dimensions[2].height = 30
+H = 4
+names = ['Ref', 'Qty', 'Value', 'Function', 'Package', 'Fitted', 'Location', 'Criticality', 'Why it matters',
+         'Required specification', 'Suggested part / type', 'Change / option', 'Review']
+header(ws, H, names, [9, 5, 11, 34, 11, 9, 13, 11, 46, 40, 36, 24, 9])
+for i, row in enumerate(BOM):
+    r = H + 1 + i
+    for c, v in enumerate(row, 1):
+        ws.cell(r, c, v)
+    dnp = row[5] == 'DNP'
+    style_row(ws, r, len(names), FILL[row[7]], italic=dnp, grey=dnp)
+    ws.cell(r, 8).font = Font(name=F, size=9, bold=row[7] in ('CRITICAL', 'PROPOSED'), italic=dnp, color='7F7F7F' if dnp else '000000')
+    if row[11]:
+        ws.cell(r, 12).font = Font(name=F, size=9, bold=True, color='9C0006')
+last = H + len(BOM)
+s = last + 2
+lab = [('Fitted parts (lines with Fitted = Yes, total quantity)', '=SUMIFS(B%d:B%d,F%d:F%d,"Yes")' % (H + 1, last, H + 1, last)),
+       ('Critical lines', '=COUNTIF(H%d:H%d,"CRITICAL")' % (H + 1, last)),
+       ('Important lines', '=COUNTIF(H%d:H%d,"IMPORTANT")' % (H + 1, last))]
+for k, (t, f) in enumerate(lab):
+    ws.cell(s + k, 4, t).font = Font(name=F, size=9, bold=True)
+    ws.cell(s + k, 2, f).font = Font(name=F, size=9, bold=True)
+ws.freeze_panes = ws.cell(H + 1, 2)
+ws.auto_filter.ref = 'A%d:M%d' % (H, last)
+ws.page_setup.orientation = 'landscape'
+ws.page_setup.fitToWidth = 1
+ws.sheet_properties.pageSetUpPr.fitToPage = True
+ws.page_setup.fitToHeight = 0
+
+rv = wb.create_sheet('Design review')
+rv['A1'] = 'Design review rev 0.5: datasheet and EEVblog forum recommendations (rev 0.4 findings #1, #2, #6 applied)'
+rv['A1'].font = Font(name=F, size=13, bold=True)
+rv['A2'] = 'Severity: HIGH = fix before ordering; MEDIUM = should fix; LOW = minor; OK = checked, no change; INFO = handling or follow-up.'
+rv['A2'].font = Font(name=F, size=9, italic=True)
+names = ['#', 'Severity', 'Topic', 'Finding', 'Evidence', 'Recommendation']
+header(rv, 4, names, [4, 9, 22, 60, 55, 55])
+for i, row in enumerate(REVIEW):
+    r = 5 + i
+    for c, v in enumerate(row, 1):
+        rv.cell(r, c, v)
+    style_row(rv, r, len(names))
+    rv.cell(r, 2).fill = SEV[row[1]]
+    rv.cell(r, 2).font = Font(name=F, size=9, bold=True)
+rv.freeze_panes = 'C5'
+rv.page_setup.orientation = 'landscape'
+rv.sheet_properties.pageSetUpPr.fitToPage = True
+rv.page_setup.fitToHeight = 0
+
+so = wb.create_sheet('Sources')
+so['A1'] = 'Sources'
+so['A1'].font = Font(name=F, size=13, bold=True)
+header(so, 3, ['Source', 'URL', 'Note'], [60, 80, 40])
+for i, (a, b, c) in enumerate(SOURCES):
+    r = 4 + i
+    so.cell(r, 1, a); so.cell(r, 2, b); so.cell(r, 3, c)
+    style_row(so, r, 3)
+    so.cell(r, 2).hyperlink = b
+    so.cell(r, 2).font = Font(name=F, size=9, color='0563C1', underline='single')
+n = 4 + len(SOURCES) + 1
+so.cell(n, 1, 'Forum numbers are hobbyist measurements, mostly on early samples; datasheet values take precedence. '
+              'Suggested part numbers are examples: check stock and the exact ordering code before buying.').font = Font(name=F, size=9, italic=True)
+
+wb.save(OUT)
+print('wrote', OUT)

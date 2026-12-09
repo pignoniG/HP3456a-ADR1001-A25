@@ -1,0 +1,12 @@
+* power-up sequencing corners, v2
+.param tr=5m trn=5m tdp=0 tdn=0 td18=0 tstep1=100 tstep2=100 tstep3=100 dvp=0 dvn=0 dit=0
+.param c1=100n c2=1u r8=806 c10=39p cld=1u c9=1p r11=1m
+.param c4a=100n c4b=10u dcl=1 rbyp=1e12
+.include a25v2.inc
+.save V(RG) I(R8) V(VIN) I(R13) V(M12VA)
+.tran 0 0.4 0 startup
+.meas tran zg FIND -V(RG) AT=0.39
+.meas tran zabove MIN V(RG) FROM 0 TO 0.39
+.meas tran i13pk MAX I(R13) FROM 0 TO 0.39
+.meas tran m12 FIND V(M12VA,RG) AT=0.39
+.end

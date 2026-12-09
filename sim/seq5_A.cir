@@ -1,0 +1,19 @@
+* rev 0.5 power-up sequencing: R13 1k (off island), C4 2.2u VIN-ZGND, C13 (c4b) 10u VIN-REFGND, D2 clamp (dcl)
+* node 0 = ZGND, RG = REFGND.  V(RG) = REFGND - ZGND (+6.96 V when running); V(RG) < 0 = ZGND above REFGND (D2 limits it)
+.param tr=5m trn=5m tdp=0 tdn=0 tstep1=100 tstep2=100 tstep3=100 tstep4=100 dvp=0 dvn=0 dit=0 dim=0
+.param vinz=15.2 vhz=22 c1=100n c2=1u r8=806 r13=1k c4=2.2u c4b=10u dcl=1 c10=39p cld=1u c9=1p r11=1m
+.include a25_rev05.inc
+.save V(RG) V(VIN) I(R13) I(R8) I(C4) I(DCL) V(M12VA)
+.tran 0 0.4 0 startup
+.meas tran zg FIND -V(RG) AT=0.39
+.meas tran zabove MIN V(RG) FROM 0 TO 0.39
+.meas tran idclpk MAX I(DCL) FROM 0 TO 0.39
+.meas tran vin FIND V(VIN) AT=0.39
+.meas tran i13 FIND I(R13) AT=0.39
+.meas tran i13pk MAX I(R13) FROM 0 TO 0.39
+.meas tran ic4pk MAX I(C4) FROM 0 TO 0.39
+.meas tran ic4pk1 MAX abs(I(C4)) FROM 1m TO 0.39
+.meas tran tc4 WHEN I(C4)=0.1 RISE=1
+.meas tran ir8 FIND I(R8) AT=0.39
+.meas tran m12 FIND V(M12VA,RG) AT=0.39
+.end

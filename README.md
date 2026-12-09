@@ -1,0 +1,127 @@
+# HP 3456A A25 reference board with an ADR1001
+
+A replacement for the **A25 reference board (03456-66525)** of the HP 3456A DMM. The original board carries an LM399
+heated zener (U500) and the error amplifier U501. This board replaces it as a whole: it plugs into the same
+P24/P25 connectors on A20 and uses an **Analog Devices ADR1001** ovenized buried-zener reference instead of the LM399.
+
+![3D view of the board, rev 0.5](doc/3456-ADR1001_rev0.5_3d.webp)
+
+> [!WARNING]
+> **Work in progress: not built or tested yet.**
+> The **positions of the connectors and of the mounting holes are not confirmed.** They come from the A20 component
+> locator in the service manual and from photos of an original A25, not from measurements of a real board.
+> Check them against your A25/A20 before you order boards (see [Still to be confirmed](#still-to-be-confirmed)).
+
+## How it works
+
+The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the reference ground. The ADR1001 gives
+6.6 V, so the chip is used "upside down":
+
+- **BUF_F (pin 12) is the meter reference ground** (REFGND). The chip ground (REF_GND/BUF_GND, called ZGND here)
+  floats at about **-6.96 V**.
+- R8 (806 Ω) pulls ZGND toward -15 V. The internal buffer servos ZGND to -(1 + R5/R6) x 6.6 V while **sinking**
+  about 3 mA (the datasheet specifies sinking from 0 to 8 mA).
+- **Gain 1 + R5/R6 = 1.050** (R5 = 1.00 k, R6 = 20.0 k) puts |ZGND| at 6.82-7.04 V over the ADR1001 tolerance.
+  That is inside the 6.768-7.157 V window that the A20 coarse jumpers (J26-J28) can calibrate to -12.000 V.
+  Only 0.048 of an R5/R6 ratio change reaches the output.
+- **U2 (ADA4522-1)** takes over U501's job: it compares ZGND (through R10, 1 k) with the fine-line tap on A20
+  (P25A-1) and drives Q501 on A20, which makes -12 VA. It runs between PGND and -18 V.
+- **Supplies:** VIN comes from +15 V through R13 (1.0 k) with C13/C4. That puts VIN about 15 V above ZGND and keeps
+  about 45 mW of dissipation off the chip. The heater runs from +15 V to -15 V with a 10 Ω current limit (R2).
+  TSET is left open, so the oven runs at 70 °C. RISET (R1) is 102 Ω, the datasheet trim condition.
+- D2 (BAT54J) keeps ZGND from rising more than about 0.3 V above REFGND at power-up (for example when +15 V
+  comes up before -15 V).
+
+### Connector pin-out (Molex KK 254 female, bottom entry, on the top side)
+
+| Board | A25 | Pin | Signal |
+|---|---|---|---|
+| J1 | P24 | 1 | -15 V |
+| | | 2 | R12 8.66 k to REFGND (was R500) |
+| | | 3 | Power ground (PGND) |
+| | | 4 | -18 V (U2 supply) |
+| | | 5 | +15 V |
+| J2 | P25A | 1 | Fine-line tap (U2 inverting input) |
+| | | 2 | not connected |
+| J3 | P25B | pin 1 = P25B-4 | -12 VA (not used) |
+| | | pin 2 = P25B-3 | Drive to the Q501 base |
+| | | pin 3 = P25B-2 | Reference ground (REFGND) |
+
+## Board and cover
+
+- 4 layers, 39.3 x 59.5 mm.
+- U1 and its critical parts (R1, R5/R6, C1-C4, C13, C14, D2, plus C5/C6 on the bottom) sit on a **slotted thermal
+  island** joined to the board by one bridge. The ZGND planes on In1/In2 are on the island only and join ZGND at a
+  single via at U1 pins 14/15. Kelvin connections are used at the BUF_F and REF_GND pins.
+- An **SLS-printed PA12 cover** keeps air currents off the island. The top cap is 6 mm tall with a rounded top,
+  and its wall and ribs drop into the slot. The bottom plate is 1.2 mm thick, with a local pocket that reaches
+  3.1 mm below the board under C5/C6. Two M2x8 countersunk screws go in from below into hex nuts in the cap.
+  The source is [mech/adr1001_cover.scad](mech/adr1001_cover.scad) (OpenSCAD); the STLs are in `mech/`.
+
+## Critical parts
+
+The full list with reasons is in the BOM ([doc/3456-ADR1001_BOM_rev0.5.xlsx](doc/3456-ADR1001_BOM_rev0.5.xlsx),
+sheets *BOM* and *Design review*).
+
+| Ref | Value | Requirement | Planned part |
+|---|---|---|---|
+| U1 | ADR1001AEZ | genuine part, solder once, no rework | Analog Devices ADR1001AEZ |
+| R5, R6 | 1.00 k, 20.0 k | gain pair, ±2 ppm/K, 0.05 % | Vishay TNPU08051K00AWEN00, TNPU080520K0AWEN00 |
+| R1 | 102 Ω | thin film, ≤25 ppm/K (5 ppm/K planned) | Vishay TNPU0805102RAZEN00 |
+| U2 | ADA4522-1 | zero-drift amplifier, 55 V | Analog Devices ADA4522-1ARZ |
+
+## Still to be confirmed
+
+- **Connector positions.** The P25 column is 22.86 mm (0.9") from P24 according to the A20 locator. The distance
+  from the KK entry holes to the solder tails is 3.81 mm in the vendor footprint. A photo of the original A25
+  suggests about 4.8 mm.
+- **Mounting holes.** The two M3 eyelets (H1, H2, about 26.1 x 32.7 mm apart) are estimated from a photo.
+- **Mechanical fit.** The board grows 16 mm beyond the original outline at the top edge. Check the room for the
+  6 mm cap above the board and for 3.1 mm below it under U1.
+- **Thermal margin.** U1 dissipates about 125 mW by itself, so oven regulation should hold up to roughly 47-55 °C
+  around the chip, depending on the thermal resistance with the cover. Measure the heater current (voltage across R2 / 10 Ω) in a fully warmed meter with the cover
+  fitted. If it falls toward zero, the oven has lost regulation.
+- **Power-up behaviour.** This has only been simulated, and the ADI LTspice model has known artefacts (see
+  [sim/README.txt](sim/README.txt)).
+- **Calibration.** After fitting the board, the A20 coarse jumpers have to be re-selected and the meter recalibrated.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `3456-ADR1001.kicad_*` | KiCad 9 project, schematic and board (routed by hand) |
+| `3456-ADR1001.kicad_sym`, `3456-ADR1001.pretty/` | Project symbol (ADR1001) and footprints (LCC-20, KK 254 bottom entry, cover) |
+| `3dmodels/` | Cover models (STL and coloured VRML for KiCad). The vendor STEP models are not included, see below |
+| `doc/` | Schematic PDF, per-layer PCB PDFs, assembly drawing, BOM with design review, renders |
+| `mech/` | OpenSCAD source and STL files of the cover |
+| `sim/` | LTspice decks (ADI models) and notes |
+| `tools/` | Python scripts used to generate and check the design |
+
+### Scripts
+
+The schematic is generated by `tools/gen_sch.py`. The footprints come from `tools/gen_fp.py` and the cover from
+`tools/gen_cover.py` (shared geometry in `tools/island.py`). `tools/make_bom.py` writes the BOM. `tools/cover_clash.py`
+(with `tools/crtdump.py`) checks the cover against the courtyards.
+
+`tools/gen_pcb.py` and `tools/route.py` made the first placement and a rough first routing. **Do not run them on
+the current board:** they would overwrite the hand routing. The `fix_*.py` scripts are one-shot edits that have
+already been applied; they are kept for reference.
+
+### 3D models
+
+The STEP models of the connectors (Molex 22-17-2022, 22-17-3032, 22-17-2052) and of the ADR1001AEZ came from a
+component library service whose licence does not allow redistribution. To see them in the KiCad 3D viewer,
+download them yourself and save them as `3dmodels/22-17-2022.stp`, `3dmodels/22-17-3032.stp`,
+`3dmodels/22-17-2052.stp` and `3dmodels/ADR1001AEZ.stp`.
+
+## References
+
+- [ADR1001 datasheet (Analog Devices)](https://www.analog.com/en/products/adr1001.html)
+- EEVblog: [ADR1001 - Ovenized Voltage Reference System](https://www.eevblog.com/forum/metrology/adr1001-ovenized-voltage-reference-system/)
+- EEVblog: [Getting 7 1/2 digits from HP 3456A; replace LM399 reference with ADR1399?](https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/)
+- HP 3456A Operating and Service Manual (A20 and A25 schematics and component locators)
+
+## Disclaimer
+
+This is an unfinished hobby design, shared as it is with no warranty. The 3456A is mains powered: work on it only
+if you know how to do so safely. Replacing the reference changes the meter's calibration.
