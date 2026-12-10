@@ -85,7 +85,7 @@ BOM = [
      'Layout 2026-12-08: moved onto the island next to C4.', ''),
     ('C5, C6', 2, '1u', '+15 V / -15 V heater supply bypass to PGND, under U1', '1206', 'Yes', 'Island, bottom', 'IMPORTANT',
      'They sit in the 2.3 mm pocket of the bottom plate: a taller part will not fit. Bulk; the local bypass across the heater is C14.',
-     'X7R 50 V, thickness <= 1.8 mm (1.6 mm nominal).', 'e.g. Murata GRM31CR71H105KA61L (1.6 +/- 0.2 mm, verify stock).',
+     'X7R 50 V, thickness <= 1.8 mm (1.6 mm nominal).', 'TDK C3216X7R1H105K160AB (1.6 mm), or any X7R 50 V 1206 no taller than 1.8 mm.',
      'Layout 2026-12-08: moved to the island bottom side, PGND pour on B.Cu.', ''),
     ('C11', 1, '1u', '-18 V bypass (= original C500)', '1206', 'Yes', 'Main board, bottom', 'STANDARD', '', 'X7R 50 V.', 'Any X7R 1206.', '', ''),
     ('C12', 1, '100n', '-18 V bypass at U2', '0805', 'Yes', 'Main board, bottom', 'STANDARD', '', 'X7R 50 V.', 'Any X7R 0805.', '', ''),
@@ -107,8 +107,10 @@ BOM = [
     ('R11', 1, '0', 'Series option to Q501 base', '0805', 'Yes', 'Main board, top', 'STANDARD', '', '0 ohm jumper.', '', '', ''),
     ('R12', 1, '8.66k', 'Load of the A20 +12 V buffer U505 (= original R500)', '0805', 'Yes', 'Main board, top', 'STANDARD',
      'Same function as the original part.', '1 % thin film, <= 50 ppm/K.', 'Any thin film 0805.', '', ''),
-    ('D2', 1, 'BAT54J', 'Power-up clamp ZGND to REFGND', 'SOD-323F', 'Yes', 'Island, top', 'STANDARD',
-     'Its reverse leakage at 7 V (uA when hot) only loads the buffer: negligible.', 'Schottky, SOD-323F.', 'Nexperia BAT54J', '', ''),
+    ('D2', 1, 'BAT54WS', 'Power-up clamp ZGND to REFGND', 'SOD-323F', 'Yes', 'Island, top', 'STANDARD',
+     'Its reverse leakage at 7 V (uA when hot) only loads the buffer: negligible.', 'Schottky, SOD-323F (SOD-323 also fits the pads).',
+     'Diotec BAT54WS or Nexperia BAT54J (same BAT54 ratings)',
+     'Diotec BAT54WS (SOD-323F, same package) replaces the backordered Nexperia BAT54J. The schematic and assembly drawing still say BAT54J.', ''),
     ('J1', 1, 'P24', 'Molex KK 254, 5 way, female bottom entry', 'Through hole', 'Yes', 'Main board, top', 'STANDARD',
      '', 'As the original A25.', 'Molex 22-17-2052', '', ''),
     ('J2', 1, 'P25A', 'Molex KK 254, 2 way, female bottom entry', 'Through hole', 'Yes', 'Main board, top', 'STANDARD',
@@ -119,7 +121,7 @@ BOM = [
      '', 'Reuse the original A25 mounting hardware.', '', '', ''),
     ('PCB', 1, 'rev 0.5', '4-layer FR4 1.6 mm, milled island slot 1.6 mm, single bridge', '', 'Yes', '', 'IMPORTANT',
      'TSET (U1 pin 3) floats: flux or humidity leakage moves the oven set point (100 Mohm = ~0.3 ppm).',
-     'ENIG finish. Wash after assembly: no flux residue under U1.', '', '', '#7'),
+     'HASL (solder coated) or ENIG; 1 oz copper. Wash after assembly: no flux residue under U1.', '', '', '#7'),
     ('COVER-T', 1, 'Top cover', 'SLS PA12, mech/adr1001_cover_top.stl', '', 'Yes', 'Island, top', 'IMPORTANT',
      'Keeps air drafts off the solder joints (thermocouple noise). PA12 only slows humidity changes.',
      'Print as exported (6 mm tall, 4.5 mm cavity). The wall rests on the bridge and plugs fill the round slot ends.', '', 'rev 0.5: 10 -> 6 mm, bridge sealed.', '#6'),
@@ -206,9 +208,12 @@ REVIEW = [
      'Done 2026-12-10. Schematic (tools/add_tap_guard.py): J2-2 (no A20 pin) on ZGND, the TAP potential. U2-1 was tied too, then freed again (tools/untie_u2_pin1.py): it is SD on the ADA4523-1 and offset trim on OP07 types. Board: ZGND guard routed by hand on F.Cu along both sides of the TAP trace, from R10 pin 1 around J2-1, between C10 pads and into the U2 pin 2/3 gap; C10 moved next to U2. tools/guard_bottom_mask.py: B.Cu ring around J2-1 (via the J2-2 pads); mask opened on the guard. tools/ring_u2_pin1.py: TAP branch to C10 moved off U2-1, which sits in a bare ZGND ring of its own (0.15 mm line between pins 1 and 2, like the one between pins 2 and 3), so a live pin 1 leaks into the guard, not into TAP. The ring clips the U2 silkscreen pin-1 triangle; a silkscreen arrow left of the ring marks pin 1. Wash under J2, U2 and C10; after assembly TAP to ZGND should read open.'),
 ]
 
-# Ordering data, checked on mouser.com (EU site) on 2026-12-09. Stock changes daily: check before ordering.
+# Ordering data, checked on mouser.it on 2026-12-10: Mouser no., stock and minimum order (minimum 1, multiples 1 on
+# every line). Stock changes daily: check before ordering.
 # ref: (maker and part number, Mouser no., Mouser status)
-MOUSER_DATE = '2026-12-09'
+MOUSER_DATE = '2026-12-10'
+ONE_UF = ('TDK C3216X7R1H105K160AB (1.6 mm)', '810-C3216X7R1H105K',
+          'In stock (2,500). Replaces Murata GRM31CR71H105KA61L (81-GRM31CR71H105KA61), sold only in reels of 20,000.')
 MOUSER = {
     'U1': ('Analog Devices ADR1001AEZ', '584-ADR1001AEZ', 'In stock (189)'),
     'U2': ('Analog Devices ADA4522-1ARZ', '584-ADA4522-1ARZ',
@@ -218,25 +223,27 @@ MOUSER = {
     'R1': ('Vishay TNPU0805100RBZEN00 (0.1 %, 5 ppm/K)', '71-TNPU0805100RBZEN',
            'In stock (784). No 102 ohm part with TCR <= 5 ppm/K in stock: TNPU0805102RAZEN00 not carried, '
            'Susumu RG2012V-1020-B-T1 (754-RG2012V-1020BT1) non-stocked, minimum order 1000.'),
-    'C1': ('TDK C3216C0G1H104J160AA', '810-C3216C0G1H104J', 'In stock (11,286)'),
-    'C2': ('Murata GRM31CR71H105KA61L', '81-GRM31CR71H105KA61', 'In stock (40,000)'),
-    'R7': ('Yageo RC0805JR-070RL', '603-RC0805JR-070RL', 'In stock (1,586,109)'),
-    'C10': ('KEMET C0805C390J5GAC', '80-C0805C390J5GAC', 'In stock (7,853)'),
-    'C4': ('TDK C2012X7R1H225K125AC', '810-C2012X7R1H225K', 'In stock (15,482)'),
-    'C14': ('TDK C3216X7R1H475K160AC', '810-C3216X7R1H475K', 'In stock (65,477)'),
-    'R13': ('Yageo RC0805FR-071KL', '603-RC0805FR-071KL', 'In stock (1,863,299)'),
+    'C1': ('TDK C3216C0G1H104J160AA', '810-C3216C0G1H104J', 'In stock (11,282)'),
+    'C2': ONE_UF,
+    'R7': ('Yageo RC0805JR-070RL', '603-RC0805JR-070RL', 'In stock (1,577,427)'),
+    'C10': ('KYOCERA AVX KGM21BCG1H390JT (C0G, 5 %)', '581-KGM21BCG1H390JT',
+            'In stock (8,976). Replaces KEMET C0805C390J5GAC (80-C0805C390J5GAC), which showed a 2,000 minimum when ordering.'),
+    'C4': ('TDK C2012X7R1H225K125AC', '810-C2012X7R1H225K', 'In stock (17,669)'),
+    'C14': ('TDK C3216X7R1H475K160AC', '810-C3216X7R1H475K', 'In stock (65,077)'),
+    'R13': ('Yageo RC0805FR-071KL', '603-RC0805FR-071KL', 'In stock (1,887,945)'),
     'C13': ('Murata GRM31CR71E106KA12L (25 V, 1.6 mm)', '81-GRM31CR71E106KA12',
-            'In stock (1,007,061). No 50 V X7R 10 uF 1206 in stock: TDK C3216X7R1H106K160AC (810-C3216X7R1HK160AC) on order, 36 weeks.'),
-    'C5, C6': ('Murata GRM31CR71H105KA61L (1.6 mm)', '81-GRM31CR71H105KA61', 'In stock (40,000)'),
-    'C11': ('Murata GRM31CR71H105KA61L', '81-GRM31CR71H105KA61', 'In stock (40,000)'),
-    'C12': ('KEMET C0805C104K5RACTU', '80-C0805C104K5R', 'In stock (6,023,446)'),
-    'R2': ('Yageo RC0805FR-0710RL', '603-RC0805FR-0710RL', 'In stock (395,452)'),
+            'In stock (1,006,569). No 50 V X7R 10 uF 1206 in stock: TDK C3216X7R1H106K160AC (810-C3216X7R1HK160AC) on order, 36 weeks.'),
+    'C5, C6': ONE_UF,
+    'C11': ONE_UF,
+    'C12': ('KEMET C0805C104K5RACTU', '80-C0805C104K5R', 'In stock (6,003,616)'),
+    'R2': ('Yageo RC0805FR-0710RL', '603-RC0805FR-0710RL', 'In stock (394,349)'),
     'R8': ('Yageo RC1206FR-07806RL (0.25 W)', '603-RC1206FR-07806RL', 'In stock (10,552)'),
-    'R10': ('Susumu RG2012P-102-B-T5 (0.1 %, 25 ppm/K)', '754-RG2012P-102-B-T5', 'In stock (64,534)'),
-    'R11': ('Yageo RC0805JR-070RL', '603-RC0805JR-070RL', 'In stock (1,586,109)'),
+    'R10': ('Susumu RG2012P-102-B-T5 (0.1 %, 25 ppm/K)', '754-RG2012P-102-B-T5', 'In stock (63,534)'),
+    'R11': ('Yageo RC0805JR-070RL', '603-RC0805JR-070RL', 'In stock (1,577,427)'),
     'R12': ('Susumu RG2012P-8661-B-T5 (0.1 %, 25 ppm/K)', '754-RG2012P-8661-BT5', 'In stock (2,139)'),
-    'D2': ('Nexperia BAT54J,115', '771-BAT54J115',
-           'Out of stock, 131,020 on order. ST BAT54JFILM (SOD-323) and Diodes BAT54WS-7-F (SOD-323) also on order.'),
+    'D2': ('Diotec BAT54WS (SOD-323F, 30 V, 0.2 A)', '637-BAT54WS',
+           'In stock (138,105). Nexperia BAT54J,115 (771-BAT54J115) is backordered. '
+           'Alternative: Diodes BAT54WSQ-7-F (621-BAT54WSQ-7-F, SOD-323), in stock (28,163).'),
     'J1': ('Molex 22-17-2052', '538-22-17-2052', 'In stock (1,829)'),
     'J2': ('Molex 22-17-2022', '538-22-17-2022', 'In stock (3,945)'),
     'J3': ('Molex 22-17-3032', '538-22-17-3032', 'In stock (5,408)'),
@@ -250,8 +257,52 @@ SOURCES = [
     ('EEVblog: Lowest drift, lowest noise voltage reference (ADR1000AHZ)', 'https://www.eevblog.com/forum/metrology/lowest-drift-lowest-noise-voltage-reference/', 'Pages 1-3 read'),
     ('EEVblog: C0G/NP0 microphonic/piezoelectric vs film', 'https://www.eevblog.com/forum/projects/c0gnp0-micro-phonicpiezoelectric-vs-film/', ''),
     ('EEVblog: Getting 7 1/2 digits from HP 3456A; replace LM399 reference with ADR1399?', 'https://www.eevblog.com/forum/metrology/getting-7-12-digits-from-hp-3456a-replace-lm399-reference-with-adr1399/', 'Pages 1-2 read'),
-    ('Mouser Electronics, part search (EU site)', 'https://eu.mouser.com/', 'Mouser numbers and stock, checked ' + MOUSER_DATE),
+    ('Mouser Electronics Italy, part search', 'https://www.mouser.it/', 'Mouser numbers, stock and minimum order, checked ' + MOUSER_DATE),
 ]
+
+
+RANK = {'CRITICAL': 0, 'PROPOSED': 1, 'IMPORTANT': 2, 'STANDARD': 3}
+NONE = ('', '', '')
+
+
+def merge(rows):
+    """Merge BOM rows that share a Mouser part number into one line. Notes that differ are labelled by reference."""
+    if len(rows) == 1:
+        return rows[0]
+
+    def same(i, sep='; '):
+        out = []
+        for r in rows:
+            if r[i] and r[i] not in out:
+                out.append(r[i])
+        return sep.join(out)
+
+    def text(i):
+        if all(r[i] == rows[0][i] for r in rows):
+            return rows[0][i]
+        return '\n'.join('%s: %s' % (r[0], r[i]) for r in rows if r[i])
+    review = []
+    for r in rows:
+        review += [t for t in r[12].split(', ') if t and t not in review]
+    return (', '.join(r[0] for r in rows), sum(r[1] for r in rows), same(2), text(3), same(4), same(5), same(6),
+            min((r[7] for r in rows), key=RANK.get), text(8), text(9), text(10), text(11), ', '.join(review))
+
+
+# BOM lines: fitted parts merged by Mouser part number (first occurrence sets the order); everything else as listed
+groups, by_mno = [], {}
+for row in BOM:
+    mno = MOUSER.get(row[0], NONE)[1]
+    if mno and row[5] == 'Yes':
+        if mno not in by_mno:
+            by_mno[mno] = []
+            groups.append(by_mno[mno])
+        by_mno[mno].append(row)
+    else:
+        groups.append([row])
+LINES = [(merge(g), MOUSER.get(g[0][0], NONE)) for g in groups]
+assert sum(r[1] for r, _ in LINES) == sum(r[1] for r in BOM)
+mnos = [mz[1] for r, mz in LINES if mz[1]]
+assert len(mnos) == len(set(mnos)), 'a Mouser part number is on more than one line'
 
 
 def style_row(ws, r, ncol, fill=None, italic=False, grey=False):
@@ -282,28 +333,29 @@ ws['A1'].font = Font(name=F, size=13, bold=True)
 ws['A2'] = ('Criticality: red = CRITICAL (sets the reference value, TC or aging directly); amber = IMPORTANT (dielectric, '
             'stability, thermal margin or noise); white = STANDARD. Grey italic = not fitted (DNP). '
             'Red text in "Change / option" = changed in rev 0.5 or an optional change; in "Mouser status" = not orderable from stock. '
-            'The "Review" column points to the Design review sheet. The Mouser order sheet totals the fitted parts.')
+            'The "Review" column points to the Design review sheet. One line per Mouser part number: parts that share one are '
+            'merged, with notes that differ labelled by reference. The Mouser order sheet multiplies by the number of boards.')
 ws['A2'].font = Font(name=F, size=9, italic=True)
 ws['A2'].alignment = Alignment(wrap_text=True, vertical='top')
 ws.merge_cells('A2:P2')
-ws.row_dimensions[2].height = 30
+ws.row_dimensions[2].height = 40
 H = 4
 names = ['Ref', 'Qty', 'Value', 'Function', 'Package', 'Fitted', 'Location', 'Criticality', 'Why it matters',
          'Required specification', 'Suggested part / type', 'Order part', 'Mouser no.', 'Mouser status ' + MOUSER_DATE,
          'Change / option', 'Review']
 header(ws, H, names, [9, 5, 11, 34, 11, 9, 13, 11, 46, 40, 36, 28, 22, 34, 24, 9])
-for i, row in enumerate(BOM):
+for i, (row, mz) in enumerate(LINES):
     r = H + 1 + i
-    for c, v in enumerate(row[:11] + MOUSER.get(row[0], ('', '', '')) + row[11:], 1):
+    for c, v in enumerate(row[:11] + mz + row[11:], 1):
         ws.cell(r, c, v)
     dnp = row[5] == 'DNP'
     style_row(ws, r, len(names), FILL[row[7]], italic=dnp, grey=dnp)
     ws.cell(r, 8).font = Font(name=F, size=9, bold=row[7] in ('CRITICAL', 'PROPOSED'), italic=dnp, color='7F7F7F' if dnp else '000000')
     if row[11]:
         ws.cell(r, 15).font = Font(name=F, size=9, bold=True, color='9C0006')
-    if row[0] in MOUSER and not MOUSER[row[0]][2].startswith('In stock'):
+    if mz[2] and not mz[2].startswith('In stock'):
         ws.cell(r, 14).font = Font(name=F, size=9, bold=True, color='9C0006')
-last = H + len(BOM)
+last = H + len(LINES)
 s = last + 2
 lab = [('Fitted parts (lines with Fitted = Yes, total quantity)', '=SUMIFS(B%d:B%d,F%d:F%d,"Yes")' % (H + 1, last, H + 1, last)),
        ('Critical lines', '=COUNTIF(H%d:H%d,"CRITICAL")' % (H + 1, last)),
@@ -322,7 +374,8 @@ mo = wb.create_sheet('Mouser order')
 mo['A1'] = 'Mouser order list: fitted parts, rev 0.5'
 mo['A1'].font = Font(name=F, size=13, bold=True)
 mo['A2'] = ('Quantities are summed from the BOM sheet (Fitted = Yes) and multiplied by the number of boards. '
-            'Columns A and B can be pasted into the Mouser BOM tool. Status checked ' + MOUSER_DATE + ': check stock before ordering.')
+            'Columns A and B can be pasted into the Mouser BOM tool. Checked on ' + MOUSER_DATE + ': every line has a '
+            'minimum order of 1 (cut tape). Check stock before ordering.')
 mo['A2'].font = Font(name=F, size=9, italic=True)
 mo['A3'] = 'Boards'
 mo['A3'].font = Font(name=F, size=9, bold=True)
@@ -333,22 +386,19 @@ mo['C3'] = '<- number of boards to order for (yellow cell is the input)'
 mo['C3'].font = Font(name=F, size=9, italic=True)
 OH = 5
 header(mo, OH, ['Mouser Part Number', 'Quantity', 'Refs', 'Order part', 'Mouser status ' + MOUSER_DATE], [24, 10, 16, 40, 70])
-lines = {}
-for row in BOM:
-    if row[5] == 'Yes' and MOUSER.get(row[0], ('', '', ''))[1]:
-        lines.setdefault(MOUSER[row[0]][1], []).append(row[0])
+order = [(row, mz) for row, mz in LINES if row[5] == 'Yes' and mz[1]]
 rng = lambda col: 'BOM!$%s$%d:$%s$%d' % (col, H + 1, col, last)
-for i, (mno, refs) in enumerate(lines.items()):
+for i, (row, mz) in enumerate(order):
     r = OH + 1 + i
-    mo.cell(r, 1, mno)
+    mo.cell(r, 1, mz[1])
     mo.cell(r, 2, '=SUMIFS(%s,%s,A%d,%s,"Yes")*$B$3' % (rng('B'), rng('M'), r, rng('F')))
-    mo.cell(r, 3, ', '.join(refs))
-    mo.cell(r, 4, MOUSER[refs[0]][0])
-    mo.cell(r, 5, MOUSER[refs[0]][2])
+    mo.cell(r, 3, row[0])
+    mo.cell(r, 4, mz[0])
+    mo.cell(r, 5, mz[2])
     style_row(mo, r, 5)
-    if not MOUSER[refs[0]][2].startswith('In stock'):
+    if not mz[2].startswith('In stock'):
         mo.cell(r, 5).font = Font(name=F, size=9, bold=True, color='9C0006')
-n = OH + len(lines) + 2
+n = OH + len(order) + 2
 missing = [row[0] for row in BOM if row[5] == 'Yes' and row[0] in MOUSER and not MOUSER[row[0]][1]]
 mo.cell(n, 1, 'Not on this list: %sH1/H2, PCB, covers, M2 screws and nuts (not from Mouser).'
         % ('%s (no Mouser part meets the spec, see the BOM sheet); ' % ', '.join(missing) if missing else '')
