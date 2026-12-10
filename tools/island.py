@@ -26,7 +26,8 @@ SCREW_L = 10               # M2 countersunk screw length (was 8 with the 1.2 mm 
 BOSS_D = 6.0               # screw boss / ear diameter (room for an M2 hex nut pocket)
 # Parts on the island's BOTTOM side (C5, C6 under U1 since the 2026-12-08 layout) sit in a local pocket of the bottom
 # plate; the rest of the island keeps its 0.5 mm air gap to the plate.
-BOT_POCKETS = ((114.61, 93.58, 119.33, 98.28),)   # courtyard union of those parts, board coords (cover_clash.py checks it)
+BOT_POCKETS = ((114.625, 92.95, 117.015, 97.64),    # C6 courtyard, board coords (cover_clash.py checks them)
+               (116.945, 94.715, 119.335, 99.405))  # C5 courtyard; staggered since 2026-12-10, the two pockets merge
 POCKET_CLEAR = 0.3         # pocket outline beyond the courtyards
 BOT_POCKET_D = 2.3         # pocket depth below the board: 1206 X7R up to 1.8 mm thick + solder + ~0.4 mm
 BOT_FLOOR = 0.8            # pocket floor: BOT_POCKET_D + BOT_FLOOR = 3.1 mm = BOT_T, so no bump below the plate

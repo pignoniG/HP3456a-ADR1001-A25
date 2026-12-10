@@ -50,7 +50,7 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 
 ## Board and cover
 
-- 4 layers, 39.3 x 59.5 mm.
+- 4 layers, 37.3 x 59.4 mm.
 - U1 and its critical parts (R1, R5/R6, C1-C4, C13, C14, D2, plus C5/C6 on the bottom) sit on a **slotted thermal
   island** joined to the board by one bridge. The ZGND planes on In1/In2 are on the island only and join ZGND at a
   single via at U1 pins 14/15. Kelvin connections are used at the BUF_F and REF_GND pins.
@@ -86,12 +86,12 @@ D2 (BAT54J) is on order, and U2 (ADA4522-1ARZ) is listed as restricted.
   uses the same Molex 22-17-2052, and was built and fitted in a 3458A. The connectors on the original A25 are a
   different part, with the tails about 4.3 mm from the entry holes.
 - **Mounting holes.** The two M3 eyelets (H1, H2, 25.6 x 33.2 mm apart) are placed from the same scan.
-- **Mechanical fit.** The board grows 16 mm beyond the original outline at the top edge. It is also about 2 mm
-  wider than the original (37.3 x 43.7 mm): 0.8 mm on the P25 side, 1.1 mm on the P24 side and 0.5 mm at the
-  bottom edge. There is 6.3 mm of room under the board (measured). The bottom plate reaches 3.1 mm down over its
+- **Mechanical fit.** The board grows 16 mm beyond the original outline (37.3 x 43.7 mm) at the top edge and 0.5 mm at
+  the bottom edge. Its width now matches the original (37.26 mm): from the scan, the P25-side edge is about 0.2 mm
+  inside the original edge and the P24-side edge about 0.1 mm outside it. The cover flange is 0.2 mm inside the
+  P25-side edge. There is 6.3 mm of room under the board (measured). The bottom plate reaches 3.1 mm down over its
   whole footprint (about 26 x 23 mm under the island), not only under C5/C6, so check that nothing on A20 below it is
-  taller than about 3 mm. Check the room for
-  the 6 mm cap above the board.
+  taller than about 3 mm. Check the room for the 6 mm cap above the board.
 - **Thermal margin.** U1 dissipates about 125 mW by itself, so oven regulation should hold up to roughly 47-55 °C
   around the chip, depending on the thermal resistance with the cover. Measure the heater current (voltage across R2 / 10 Ω) in a fully warmed meter with the cover
   fitted. If it falls toward zero, the oven has lost regulation.
