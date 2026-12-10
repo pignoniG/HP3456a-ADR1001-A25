@@ -9,13 +9,13 @@ LID = 1.5;
 TOP_R = 2.0;                // cap top edge radius (min. material at the edge ~0.9 mm with WALL 1.0, LID 1.5)
 FLANGE_T = 1.2;             // flange resting on the outer board
 INTO_SLOT = 0.8;  // wall / rib depth into the slot
-BOT_T = 1.2;    // bottom plate thickness (1.5 mm gap under the board was the target)
+BOT_T = 3.1;    // bottom plate thickness, flat underside (2026-12-10: was 1.2 mm plus a bump under C5/C6)
 POCKET_D = 2.3;       // pocket under the bottom-side island parts (C5, C6 1206 <= 1.8 mm): depth below the board
-POCKET_FLOOR = 0.8;   // its floor; walls WALL thick, 0.5 mm chamfer at the bottom edge
+POCKET_FLOOR = 0.8;   // its floor; a bump (walls WALL, 0.5 mm chamfer) only if BOT_T < POCKET_D + POCKET_FLOOR
 BOT_Z = 3.1;        // lowest point of the bottom plate below the board
 RECESS = 0.5;               // bottom plate pocket under the island (no contact with the island)
 BOSS_D = 6.0;
-BOSS_H = 4.5;               // screw boss height above the board; M2 x 8 countersunk ends 0.7 mm above the nut
+BOSS_H = 4.5;               // screw boss height above the board; M2 x 10 countersunk ends 0.8 mm above the boss top
 NUT_AF = 4.2;               // M2 hex nut (ISO 4032: 4.0 across flats, 1.6 thick) pocket, from the boss top
 NUT_H = 1.8;
 EDGE_Y = 14.905;    // board top edge (y 84.0) minus 0.2 mm: the H3 ear is trimmed here
@@ -85,8 +85,8 @@ module bottom_plate() {
         union() {
             translate([0, 0, -BOARD - BOT_T]) linear_extrude(BOT_T)
                 foot2();
-            // bump under each pocket (chamfered bottom edge), merging into the plate
-            for (q = pockets) hull() {
+            // bump under each pocket (chamfered bottom edge), merging into the plate - only if the plate is thinner
+            if (BOT_T < POCKET_D + POCKET_FLOOR) for (q = pockets) hull() {
                 translate([0, 0, -BOARD - POCKET_D - POCKET_FLOOR]) linear_extrude(0.01) offset(r = WALL - 0.5) r2(q);
                 translate([0, 0, -BOARD - POCKET_D - POCKET_FLOOR + 0.5]) linear_extrude(POCKET_D + POCKET_FLOOR - 0.5 - RECESS) offset(r = WALL) r2(q);
             }

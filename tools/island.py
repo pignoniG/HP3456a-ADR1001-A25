@@ -20,14 +20,16 @@ TOP_H = 6.0                # top cover height above the board (12 mm available; 
 WALL = 1.0                 # wall / rib thickness (sits in the 1.6 mm slot, 0.3 mm play per side for SLS)
 LID = 1.5
 INTO_SLOT = 0.8            # wall/rib depth into the slot from each side (board 1.6 mm)
-BOT_T = 1.2                # bottom plate thickness (1.5 mm gap under the board; M2 countersunk head flush)
+BOT_T = 3.1                # bottom plate thickness, flat underside (2026-12-10: was 1.2 mm plus a bump under C5/C6
+                           # reaching 3.1 mm; 6.3 mm of room measured under the board). M2 countersunk head flush.
+SCREW_L = 10               # M2 countersunk screw length (was 8 with the 1.2 mm plate)
 BOSS_D = 6.0               # screw boss / ear diameter (room for an M2 hex nut pocket)
 # Parts on the island's BOTTOM side (C5, C6 under U1 since the 2026-12-08 layout) sit in a local pocket of the bottom
-# plate; the rest of the plate stays 1.2 mm (M2 x 8 screws, 0.5 mm air gap under the island as before).
+# plate; the rest of the island keeps its 0.5 mm air gap to the plate.
 BOT_POCKETS = ((114.61, 93.58, 119.33, 98.28),)   # courtyard union of those parts, board coords (cover_clash.py checks it)
 POCKET_CLEAR = 0.3         # pocket outline beyond the courtyards
 BOT_POCKET_D = 2.3         # pocket depth below the board: 1206 X7R up to 1.8 mm thick + solder + ~0.4 mm
-BOT_FLOOR = 0.8            # pocket floor: the bump reaches BOT_POCKET_D + BOT_FLOOR = 3.1 mm below the board
+BOT_FLOOR = 0.8            # pocket floor: BOT_POCKET_D + BOT_FLOOR = 3.1 mm = BOT_T, so no bump below the plate
 
 
 def outer():

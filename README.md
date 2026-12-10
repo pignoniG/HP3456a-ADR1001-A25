@@ -8,8 +8,8 @@ P24/P25 connectors on A20 and uses an **Analog Devices ADR1001** ovenized buried
 
 > [!WARNING]
 > **Work in progress: not built or tested yet.**
-> The **positions of the connectors and of the mounting holes are not confirmed.** They come from the A20 component
-> locator in the service manual and from photos of an original A25, not from measurements of a real board.
+> The **positions of the connectors and of the mounting holes** were measured on a scan of an original A25
+> (about ±0.1 mm), but the board has not been fitted to a real A20 yet.
 > Check them against your A25/A20 before you order boards (see [Still to be confirmed](#still-to-be-confirmed)).
 
 ## How it works
@@ -55,8 +55,9 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
   island** joined to the board by one bridge. The ZGND planes on In1/In2 are on the island only and join ZGND at a
   single via at U1 pins 14/15. Kelvin connections are used at the BUF_F and REF_GND pins.
 - An **SLS-printed PA12 cover** keeps air currents off the island. The top cap is 6 mm tall with a rounded top,
-  and its wall and ribs drop into the slot. The bottom plate is 1.2 mm thick, with a local pocket that reaches
-  3.1 mm below the board under C5/C6. Two M2x8 countersunk screws go in from below into hex nuts in the cap.
+  and its wall and ribs drop into the slot. The bottom plate is 3.1 mm thick with a flat underside. It keeps a
+  0.5 mm air gap under the island and has a 2.3 mm pocket for C5/C6. Two M2x10 countersunk screws go in from below
+  into hex nuts in the cap.
   The source is [mech/adr1001_cover.scad](mech/adr1001_cover.scad) (OpenSCAD); the STLs are in `mech/`.
 
 ## Critical parts
@@ -75,16 +76,22 @@ D2 (BAT54J) is on order, and U2 (ADA4522-1ARZ) is listed as restricted.
 
 ## Still to be confirmed
 
-- **Connector positions.** The P25 column is 22.86 mm (0.9") from P24 according to the A20 locator. Still to be
-  checked: where the A20 header pins sit relative to the board outline and the M3 holes, and that pin 1 of each
-  connector lines up with pin 1 of the HP header.
+- **Connector positions.** Measured on a ~600 dpi scan of the bottom of an original A25 with a ruler, fitted on
+  the nine connector entry holes. The P25 entry holes are 22.34 mm (about 0.88") from the P24 row, not the 0.9"
+  (22.86 mm) read from the A20 locator, and J2/J3 have been moved to match. Pin 1 of each connector and the 0.1"
+  pitch line up with the original within ±0.05 mm. Before ordering, a caliper check of the spacing between the
+  J24 and J25 pin rows on A20 is worthwhile (expect about 22.3 mm).
   The KK footprint itself is settled. The entry holes are 3.81 mm from the solder tails, as in the vendor footprint
   and in the [3458A A9 reference board by EleDes](https://github.com/EleDes/3458A_A9_REF_PCB_KICAD). That board
-  uses the same Molex 22-17-2052, and was built and fitted in a 3458A. The ~4.8 mm read from a photo of the
-  original A25 was most likely a misreading.
-- **Mounting holes.** The two M3 eyelets (H1, H2, about 26.1 x 32.7 mm apart) are estimated from a photo.
-- **Mechanical fit.** The board grows 16 mm beyond the original outline at the top edge. Check the room for the
-  6 mm cap above the board and for 3.1 mm below it under U1.
+  uses the same Molex 22-17-2052, and was built and fitted in a 3458A. The connectors on the original A25 are a
+  different part, with the tails about 4.3 mm from the entry holes.
+- **Mounting holes.** The two M3 eyelets (H1, H2, 25.6 x 33.2 mm apart) are placed from the same scan.
+- **Mechanical fit.** The board grows 16 mm beyond the original outline at the top edge. It is also about 2 mm
+  wider than the original (37.3 x 43.7 mm): 0.8 mm on the P25 side, 1.1 mm on the P24 side and 0.5 mm at the
+  bottom edge. There is 6.3 mm of room under the board (measured). The bottom plate reaches 3.1 mm down over its
+  whole footprint (about 26 x 23 mm under the island), not only under C5/C6, so check that nothing on A20 below it is
+  taller than about 3 mm. Check the room for
+  the 6 mm cap above the board.
 - **Thermal margin.** U1 dissipates about 125 mW by itself, so oven regulation should hold up to roughly 47-55 °C
   around the chip, depending on the thermal resistance with the cover. Measure the heater current (voltage across R2 / 10 Ω) in a fully warmed meter with the cover
   fitted. If it falls toward zero, the oven has lost regulation.
