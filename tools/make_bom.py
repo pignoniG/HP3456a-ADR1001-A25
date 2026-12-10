@@ -32,11 +32,17 @@ BOM = [
      'Analog Devices ADR1001AEZ',
      'Solder ONCE (hot plate or hot air), no rework, wash. Burn in >= 1000 h before the final calibration. Units differ in popcorn noise (Andreas): buy two if possible.',
      '#1, #10, #14, #15'),
-    ('U2', 1, 'ADA4522-1', 'Error amplifier (replaces U501 OP07): compares ZGND with the A20 fine-line tap, drives Q501 on A20',
+    ('U2', 1, 'ADA4523-1', 'Error amplifier (replaces U501 OP07): compares ZGND with the A20 fine-line tap, drives Q501 on A20',
      'SOIC-8', 'Yes', 'Main board, top', 'CRITICAL',
-     'Its offset adds directly to ZGND vs. tap: 5 uV max, drift 22 nV/K max (0.003 ppm/K). Input current noise 16 pApp x ~25 kohm tap = ~0.4 uVpp. Pin 1 is left unconnected, so any standard single op amp in SOIC-8 fits (ADA4523-1: SD/SDCOM float = on; OP07 types: trim pins float).',
-     'Zero-drift, IB <= 0.5 nA (-40..85 C), 55 V supply (runs on PGND / -18 V). Do not substitute without re-running the loop simulation (sim/ea*.cir).',
-     'Analog Devices ADA4522-1ARZ', '', '#8'),
+     'Its offset adds directly to ZGND vs. tap. ADA4523-1: 4 uV max, drift 0.01 uV/K max (0.0014 ppm/K); IB 125 pA typ, 300 pA max '
+     'at 25 C through the ~25 kohm tap = 0.5-1.1 ppm static offset of -12Va, removed by calibration. Pin 1 (SD) and pin 8 (SDCOM) '
+     'stay open: the datasheet says both floating = on. Pin 1 is unconnected on the board, so any standard single op amp in SOIC-8 '
+     'fits (ADA4522-1: pins 1/8 NC; OP07 types: trim pins float).',
+     'Zero-drift, IB <= 0.6 nA, supply >= 30 V (runs on PGND / -18 V = 18 V). Do not substitute without re-running the loop '
+     'simulation (sim/ealoop.cir, sim/ea.cir).',
+     'Analog Devices ADA4523-1 (fitted) or ADA4522-1ARZ',
+     'Fitted: ADA4523-1 from own stock (2026-12-10). Loop re-simulated: phase margin >= 63 deg (ADA4522-1: >= 72 deg); '
+     '1 mA load step on -12Va with the ADI model: 2.7 mV peak, below 40 uV within 100 us, same as the ADA4522-1.', '#8'),
     ('R5', 1, '1.00k', 'Gain resistor Ra, BUF_F (pad, Kelvin) to BUF_S; gain = 1 + R5/R6 = 1.050', '0805', 'Yes', 'Island, top', 'CRITICAL',
      'Output moves by 0.048 x the R5/R6 ratio change: two +-2 ppm/K parts mismatch by at most 4 ppm/K = 0.19 ppm/K at the output (same-batch tracking is usually much better); 20 ppm ratio drift = 1 ppm.',
      'TCR <= +-2 ppm/K (or tracking <= 2 ppm/K with R6), tolerance <= 0.1 %, long-term drift <= 25 ppm/year. Same type and maker as R6.',
@@ -164,8 +170,8 @@ REVIEW = [
      'Datasheet: a 20 ppm TSET-resistor change moves TCHIP ~0.0001 C (0.0036 ppm).',
      'Wash the board thoroughly; no flux residue under U1. Keep the area dry (the cover helps). Since the 2026-12-08 layout the +15 V / -15 V traces to the C5/C6 vias run under the U1 body (tented vias ~3 mm from TSET), so washing under U1 matters more.'),
     (8, 'LOW', 'Error-amplifier current noise and bias',
-     'The U2 - input sees the A20 fine-line tap, ~25 kohm. ADA4522 current noise 16 pApp gives ~0.4 uVpp; IB (500 pA max) gives up to 12.5 uV of offset that calibration removes; its change with temperature stays below ~0.2 ppm. The original OP07 had similar current noise.',
-     'ADA4522 datasheet; A20 divider model (3456A_75digit/noise_test/ref_divider_range.py). Forum: Kleinstein recommends RC filtering ahead of chopper amplifiers.',
+     'The U2 - input sees the A20 fine-line tap, ~25 kohm. ADA4522 current noise 16 pApp gives ~0.4 uVpp; IB (500 pA max) gives up to 12.5 uV of offset that calibration removes; its change with temperature stays below ~0.2 ppm. The original OP07 had similar current noise. The fitted ADA4523-1 is alike: 1 pA/rtHz current noise at 1 kHz, IB 300 pA max at 25 C (600 pA over temperature, up to ~15 uV of offset).',
+     'ADA4522 and ADA4523-1 datasheets; A20 divider model (3456A_75digit/noise_test/ref_divider_range.py). Forum: Kleinstein recommends RC filtering ahead of chopper amplifiers.',
      'No change. Check -12Va noise after the build.'),
     (9, 'OK', 'Pull-down R8 and buffer current',
      'R8 806 ohm sets ~10 mA; the chip takes ~6.7 mA at VIN, the buffer sinks the rest (~3.2 mA, 22 mW). R8 (80 mW) is off the island.',
@@ -216,8 +222,8 @@ ONE_UF = ('TDK C3216X7R1H105K160AB (1.6 mm)', '810-C3216X7R1H105K',
           'In stock (2,500). Replaces Murata GRM31CR71H105KA61L (81-GRM31CR71H105KA61), sold only in reels of 20,000.')
 MOUSER = {
     'U1': ('Analog Devices ADR1001AEZ', '584-ADR1001AEZ', 'In stock (189)'),
-    'U2': ('Analog Devices ADA4522-1ARZ', '584-ADA4522-1ARZ',
-           'Restricted availability (also -R7, -RL). The MSOP ADA4522-1ARMZ-RL is in stock but does not fit the SOIC-8 footprint.'),
+    'U2': ('Analog Devices ADA4523-1 (own stock)', '',
+           'Own stock: ADA4523-1, not ordered. The ADA4522-1ARZ (584-ADA4522-1ARZ) has restricted availability.'),
     'R5': ('Vishay TNPU08051K00AWEN00', '71-TNPU08051K00AWEN', 'In stock (341)'),
     'R6': ('Vishay TNPU080520K0AWEN00', '71-TNPU080520K0AWEN', 'In stock (658)'),
     'R1': ('Vishay TNPU0805100RBZEN00 (0.1 %, 5 ppm/K)', '71-TNPU0805100RBZEN',
@@ -353,7 +359,7 @@ for i, (row, mz) in enumerate(LINES):
     ws.cell(r, 8).font = Font(name=F, size=9, bold=row[7] in ('CRITICAL', 'PROPOSED'), italic=dnp, color='7F7F7F' if dnp else '000000')
     if row[11]:
         ws.cell(r, 15).font = Font(name=F, size=9, bold=True, color='9C0006')
-    if mz[2] and not mz[2].startswith('In stock'):
+    if mz[2] and not mz[2].startswith(('In stock', 'Own stock')):
         ws.cell(r, 14).font = Font(name=F, size=9, bold=True, color='9C0006')
 last = H + len(LINES)
 s = last + 2
@@ -399,10 +405,11 @@ for i, (row, mz) in enumerate(order):
     if not mz[2].startswith('In stock'):
         mo.cell(r, 5).font = Font(name=F, size=9, bold=True, color='9C0006')
 n = OH + len(order) + 2
-missing = [row[0] for row in BOM if row[5] == 'Yes' and row[0] in MOUSER and not MOUSER[row[0]][1]]
+missing = ['%s (%s)' % (row[0], 'own stock' if MOUSER[row[0]][2].startswith('Own stock') else
+                          'no Mouser part meets the spec, see the BOM sheet')
+           for row in BOM if row[5] == 'Yes' and row[0] in MOUSER and not MOUSER[row[0]][1]]
 mo.cell(n, 1, 'Not on this list: %sH1/H2, PCB, covers, M2 screws and nuts (not from Mouser).'
-        % ('%s (no Mouser part meets the spec, see the BOM sheet); ' % ', '.join(missing) if missing else '')
-        ).font = Font(name=F, size=9, italic=True)
+        % ('; '.join(missing) + '; ' if missing else '')).font = Font(name=F, size=9, italic=True)
 mo.freeze_panes = 'A%d' % (OH + 1)
 
 rv = wb.create_sheet('Design review')

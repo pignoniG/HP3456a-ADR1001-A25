@@ -24,3 +24,14 @@ seq5.cir via runcases.py, 2026-12-07:
  +15 V 50 ms before -15 V: D2 holds ZGND at REFGND + 0.31 V (rev 0.4: 0.32 V), I(C4) peak 8.8 mA; the model buffer then stays
    latched (ZGND -9.46 V), exactly as rev 0.4 (-9.41 V) = the known model artefact above, not a rev 0.5 change.
  The ~0.66 A I(C4) at t < 20 us is the 'startup' ramp of the ideal sources (rev 0.4 shows 53 mA there), not a board current.
+
+U2 = ADA4523-1 check (2026-12-10; the fitted part, from own stock):
+ LTspice model ADA4523-1.sub pin order: SD IN- IN+ V- OUT V+ SDCOM. In a25_common.inc use
+   .lib ADA4523-1.sub
+   XU2 U2_SD TAP EA_P N18 EA_OUT RG U2_SDCOM ADA4523-1      (SD and SDCOM open, as on the board: amplifier on)
+ ealoop.cir with gbw=5Meg fp2=8Meg (datasheet Fig. 27, +-15 V: ~65 deg at the ~5 MHz crossover):
+   fc 3.3-4.2 MHz, PM >= 62.6 deg over cld 1p..10u (ADA4522 macro, gbw=3Meg: fc 2.3-2.8 MHz, PM >= 72.4 deg).
+   fp2 5 MHz (pessimistic) gives PM >= 50 deg, fp2 15 MHz >= 74 deg.
+ ea.cir 1 mA step on -12Va, ADI models, cld 1u / 100n / 10n: peak 2.68 / 4.99 / 5.76 mV (ADA4522: 2.76 / 5.12 / 5.94 mV),
+   below 40 uV after 100 us in both. eacases.py reports 'settle 5000 us' for the ADA4523 1u case: its peak finder catches
+   the slow 345 Hz, ~80 uVpp model ripple that is identical with both op amps, not ringing.

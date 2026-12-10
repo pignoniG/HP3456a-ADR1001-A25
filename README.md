@@ -24,7 +24,7 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 - **Gain 1 + R5/R6 = 1.050** (R5 = 1.00 k, R6 = 20.0 k) puts |ZGND| at 6.82-7.04 V over the ADR1001 tolerance.
   That is inside the 6.768-7.157 V window that the A20 coarse jumpers (J26-J28) can calibrate to -12.000 V.
   Only 0.048 of an R5/R6 ratio change reaches the output.
-- **U2 (ADA4522-1)** takes over U501's job: it compares ZGND (through R10, 1 k) with the fine-line tap on A20
+- **U2 (ADA4523-1; an ADA4522-1 also fits)** takes over U501's job: it compares ZGND (through R10, 1 k) with the fine-line tap on A20
   (P25A-1) and drives Q501 on A20, which makes -12 VA. It runs between PGND and -18 V.
 - **Supplies:** VIN comes from +15 V through R13 (1.0 k) with C13/C4. That puts VIN about 15 V above ZGND and keeps
   about 45 mW of dissipation off the chip. The heater runs from +15 V to -15 V with a 10 Ω current limit (R2).
@@ -64,15 +64,17 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 
 The full list with reasons is in the BOM ([doc/3456-ADR1001_BOM_rev0.5.xlsx](doc/3456-ADR1001_BOM_rev0.5.xlsx),
 sheets *BOM* and *Design review*). The BOM gives a Mouser number for each fitted part, and the *Mouser order* sheet
-totals them for upload to the Mouser BOM tool. Stock was checked on 2026-12-09. Two parts need attention:
-D2 (BAT54J) is on order, and U2 (ADA4522-1ARZ) is listed as restricted.
+totals them for upload to the Mouser BOM tool. Stock and minimum order were checked on 2026-12-10: every line can be
+bought in single units. U2 is an ADA4523-1 from own stock, because the ADA4522-1ARZ has restricted availability.
+Mouser will not restock the ADR1001AEZ once its stock is gone, but ADI still lists the part as recommended for new
+designs.
 
 | Ref | Value | Requirement | Planned part |
 |---|---|---|---|
 | U1 | ADR1001AEZ | genuine part, solder once, no rework | Analog Devices ADR1001AEZ |
 | R5, R6 | 1.00 k, 20.0 k | gain pair, ±2 ppm/K, 0.05 % | Vishay TNPU08051K00AWEN00, TNPU080520K0AWEN00 |
 | R1 | 100 Ω | thin film, ≤5 ppm/K, 0.1 % | Vishay TNPU0805100RBZEN00 |
-| U2 | ADA4522-1 | zero-drift amplifier, 55 V | Analog Devices ADA4522-1ARZ |
+| U2 | ADA4523-1 | zero-drift amplifier, at least 30 V supply | Analog Devices ADA4523-1 (or ADA4522-1ARZ) |
 
 ## Still to be confirmed
 
