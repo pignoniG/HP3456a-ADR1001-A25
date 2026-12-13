@@ -35,3 +35,11 @@ U2 = ADA4523-1 check (2026-12-10; the fitted part, from own stock):
  ea.cir 1 mA step on -12Va, ADI models, cld 1u / 100n / 10n: peak 2.68 / 4.99 / 5.76 mV (ADA4522: 2.76 / 5.12 / 5.94 mV),
    below 40 uV after 100 us in both. eacases.py reports 'settle 5000 us' for the ADA4523 1u case: its peak finder catches
    the slow 345 Hz, ~80 uVpp model ripple that is identical with both op amps, not ringing.
+
+Schematic (2026-12-13): a25_rev05.asc = the rev 0.5 circuit of a25_rev05.inc with the seq5.cir parameters, drawn for LTspice
+(regenerate with: python3 make_asc.py). Uses LTspice's own ADR1001 and ADA4522-1 symbols. U1/U2 carry net labels; the other
+parts stand in functional blocks with same-net pins wired on rails, ground symbol = ZGND (node 0, not the meter ground).
+Same model workarounds as the decks (node 0 = ZGND, RG = REFGND, VVC/VHC/B2/F3). The netlist LTspice extracts from it is
+element for element the one in a25_rev05.inc.
+Opens in the Mac LTspice 17 for viewing; runs only in Windows LTspice. Check: its run matches seq5_A to 6-7 digits
+(ZGND -7.0019 V, VIN 15.569 V, I(R13) 6.433 mA, I(R8) 9.923 mA, -12Va -12.289 V).
