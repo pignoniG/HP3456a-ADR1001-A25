@@ -200,7 +200,7 @@ def main():
 
     x0 = 1700
     x = s.block(x0, 720, 'Reference network', [
-        ('res', 'R1', '102', ['ISET', '0']),
+        ('res', 'R1', '100', ['ISET', '0']),
         ('res', 'R2', '10', ['HTR_ILIM', 'HGN']),
         ('res', 'R7', '1m', ['REF6P6', 'BUF_INP']),
     ])

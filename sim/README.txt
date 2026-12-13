@@ -41,5 +41,9 @@ Schematic (2026-12-13): a25_rev05.asc = the rev 0.5 circuit of a25_rev05.inc wit
 parts stand in functional blocks with same-net pins wired on rails, ground symbol = ZGND (node 0, not the meter ground).
 Same model workarounds as the decks (node 0 = ZGND, RG = REFGND, VVC/VHC/B2/F3). The netlist LTspice extracts from it is
 element for element the one in a25_rev05.inc.
-Opens in the Mac LTspice 17 for viewing; runs only in Windows LTspice. Check: its run matches seq5_A to 6-7 digits
-(ZGND -7.0019 V, VIN 15.569 V, I(R13) 6.433 mA, I(R8) 9.923 mA, -12Va -12.289 V).
+Opens in the Mac LTspice 17 for viewing; runs only in Windows LTspice. Its run matches seq5_A to 6-7 digits.
+
+RISET R1 = 100 ohm (2026-12-13), as fitted on the board (TNPU0805, nearest 5 ppm/K value); all results above were run
+with the datasheet's 102 ohm. seq5_A re-run with 100 ohm (102 ohm in brackets): ZGND -7.00232 V (-7.00193 V, i.e. the
+zener node 0.39 mV = 56 ppm higher), VIN 15.488 V (15.569 V: the chip draws ~80 uA more zener current through R13),
+I(R13) 6.514 mA (6.433 mA), I(R8) 9.923 mA (unchanged), -12Va -12.2893 V (-12.2886 V). The schematic gives the same.
