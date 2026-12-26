@@ -47,3 +47,21 @@ RISET R1 = 100 ohm (2026-12-13), as fitted on the board (TNPU0805, nearest 5 ppm
 with the datasheet's 102 ohm. seq5_A re-run with 100 ohm (102 ohm in brackets): ZGND -7.00232 V (-7.00193 V, i.e. the
 zener node 0.39 mV = 56 ppm higher), VIN 15.488 V (15.569 V: the chip draws ~80 uA more zener current through R13),
 I(R13) 6.514 mA (6.433 mA), I(R8) 9.923 mA (unchanged), -12Va -12.2893 V (-12.2886 V). The schematic gives the same.
+
+Rev 0.6 (2026-12-26): a25_rev06.inc + seq6.cir = ADI models with the values on the board: R5 1.00k (the decks above still had
+ 1.10k, so their ZGND of -7.00 V is ~33 mV too negative), R8 909, R13 1.1k, U2 ADA4523-1, D3 8.2 V, C401 100n on -12Va. The chip supply
+ (VVC, VHC) now ramps with trv, starting at tdv.
+ Running values: ZGND -6.969 V, I(R8) 8.84 mA, -12Va -12.23 V.
+ START-UP: whether the ADI model starts or stays latched depends on small details. With these values 5 ms and 50 ms ramps both
+ start. With R13 1.3k instead, 5 ms ramps latched and 50 ms ramps started; with the chip supply present from t = 0 (as in the
+ older decks) 50 ms ramps latched and 5 ms ramps started. Rev 0.5 values with the parts really on the board also latched in one deck.
+ The model also sticks in ADI's own 5 V circuit with 38 uF at the output, which the datasheet
+ says was tested. So the model cannot tell whether the real part starts: test it on the bench. If it does latch, D3 holds
+ ZGND at -8.15 V and -12Va at -14.3 V (without D3: -8.7 V or worse and -15.3 V or worse).
+fault6.cir = supply faults with a behavioural ADR1001 (datasheet limits, no latch; node 0 = REFGND):
+   normal                    ZGND -6.98 V   -12Va -12.25 V
+   +15 V 20 ms late          ZGND -8.24 V   -12Va -14.47 V, then normal
+   -15/-18 V 20 ms late      ZGND +0.26 V above REFGND (D2), then normal
+   +15 V open (r13=1G)       ZGND -8.24 V   -12Va -14.47 V
+   the same without D3       ZGND -14.35 V  -12Va -16.98 V
+ e.g. python3 runcases.py fault6.cir "late:dpc=20m" "open:r13=1G" "noD3:r13=1G d3=1e-9"
