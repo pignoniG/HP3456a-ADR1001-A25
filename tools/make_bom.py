@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write doc/3456-ADR1001_BOM_rev0.6.xlsx: BOM with criticality colouring, Mouser ordering data, design review and sources.
+"""Write doc/3456-ADR1001_BOM_rev0.7.xlsx: BOM with criticality colouring, Mouser ordering data, design review and sources.
 Content is maintained here (not generated from the schematic) because it carries review notes."""
 import os
 from openpyxl import Workbook
@@ -7,7 +7,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(PROJ, 'doc', '3456-ADR1001_BOM_rev0.6.xlsx')
+OUT = os.path.join(PROJ, 'doc', '3456-ADR1001_BOM_rev0.7.xlsx')
 EEV = 'https://www.eevblog.com/forum/metrology/adr1001-ovenized-voltage-reference-system/'
 
 def m(msg):
@@ -76,18 +76,24 @@ BOM = [
      'Sets the U2/Q501 loop phase margin (> 55 deg in LTspice). Its pads sit across the TAP node (25 k, 5.7 V across): leakage under it is a reference error.',
      'C0G/NP0 50 V, 5 %. Wash under it.', 'Any C0G 0805.', '', '#18'),
     ('C4', 1, '2.2u', 'VIN bypass to ZGND at U1 pin 19', '0805', 'Yes', 'Island, top', 'IMPORTANT',
-     'Datasheet asks for >= 1 uF at VIN, close to the pin. ~15 V across it.', 'X7R 50 V 0805 (about 1.2 uF left at 15 V DC bias).',
+     'Datasheet asks for >= 1 uF at VIN, close to the pin. ~11.6 V across it.', 'X7R 50 V 0805 (about 1.2 uF left at 15 V DC bias).',
      'e.g. TDK C2012X7R1H225K125AC (verify stock).', 'rev 0.5: 100n -> 2.2u (power-up checked, sim/seq5.cir).', '#2'),
     ('C14', 1, '4.7u', 'HTR_IN to HTR_GND bypass at U1 pins 18/16', '1206', 'Yes', 'Island, top', 'IMPORTANT',
      'Datasheet asks for >= 1 uF on HTR_IN and an equal bypass on a level-shifted HTR_GND; 30 V across it.',
      'X7R 50 V 1206 (about 1.5 uF left at 30 V DC bias). Do not use a 35 V part.',
      'e.g. TDK C3216X7R1H475K160AC (verify stock).', 'rev 0.5: 100n 0805 -> 4.7u 1206.', '#2'),
-    ('R13', 1, '1.1k', 'VIN dropping and filter resistor from +15 V, lower board, away from the island', '0805', 'Yes', 'Main board, bottom', 'IMPORTANT',
-     'Puts VIN ~14.4 V above ZGND: U1 dissipation ~110 mW. Do not go higher: VIN must stay above 9 V, also during the 8-9 mA start-up peak (datasheet Fig. 24).',
-     '1 %, >= 0.125 W (51 mW).', 'Any thick film 1 % 0805.',
-     'rev 0.6: 1.0k -> 1.1k and moved away from the island bridge.', '#1'),
-    ('C13', 1, '10u', 'VIN bulk, returned to REFGND; with R13 a ~11 ms filter', '1206', 'Yes', 'Island, top', 'STANDARD',
-     '~15 V across it at ~70 C: mind DC-bias derating.', 'X7R >= 25 V (50 V preferred), <= 1.8 mm thick.', 'Any X7R 1206.',
+    ('R13', 1, '47', 'Between the 5 V regulator U3 and VIN', '0805', 'Yes', 'Main board, top', 'IMPORTANT',
+     'Keeps U3 off the 12 uF of ceramics. Must stay low: U1 draws an 8-9 mA peak just before it starts, and that current has to get through. Its drop shows the U1 supply current, ~47 mV per mA.',
+     '1 % (2 mW).', 'Any 1 % 0805.', 'rev 0.7: 1.1k from +15 V -> 47 ohm after U3, moved to the top side.', '#23'),
+    ('U3', 1, '78L05', '5 V regulator for VIN of U1', 'TO-92', 'Yes', 'Main board, top (lower end)', 'IMPORTANT',
+     'VIN ~11.6 V above ZGND instead of ~14.4 V: ~19 mW less heat in U1 and a safer start-up. Runs 20-30 C above the air. Stand it up with 2-4 mm of lead, ends trimmed to 2 mm below the board.',
+     '78L05, TO-92, pins 1 = OUT, 2 = GND, 3 = IN (check the data sheet of the part you buy), input >= 30 V.', 'ST L78L05ABZ, TI UA78L05 or equivalent.', 'rev 0.7: new.', '#23'),
+    ('C15', 1, '1u', 'U3 input bypass', '1206', 'Yes', 'Main board, top', 'STANDARD', '', 'X7R 50 V.', 'Any X7R 1206.', 'rev 0.7: new.', ''),
+    ('C16', 1, '100n', 'U3 output bypass', '0805', 'Yes', 'Main board, top', 'STANDARD', '', 'X7R 50 V.', 'Any X7R 0805.', 'rev 0.7: new.', ''),
+    ('D4', 1, 'BAT54WS', 'Keeps the U3 output above -0.3 V when -15 V is up and +15 V is not', 'SOD-323', 'Yes', 'Main board, top', 'STANDARD',
+     'Regulators of this family must not have their output pulled below ground.', 'As D2.', 'As D2.', 'rev 0.7: new.', '#23'),
+    ('C13', 1, '10u', 'VIN bulk, returned to REFGND; behind R13 (~0.5 ms)', '1206', 'Yes', 'Island, top', 'STANDARD',
+     '~4.7 V across it.', 'X7R >= 25 V (50 V preferred), <= 1.8 mm thick.', 'Any X7R 1206.',
      'Layout 2026-12-08: moved onto the island next to C4.', ''),
     ('C5, C6', 2, '1u', '+15 V / -15 V heater supply bypass to PGND, under U1', '1206', 'Yes', 'Island, bottom', 'IMPORTANT',
      'They sit in the 2.3 mm pocket of the bottom plate: a taller part will not fit. Bulk; the local bypass across the heater is C14.',
@@ -98,9 +104,9 @@ BOM = [
     ('C9', 1, '1u', 'Optional filter at U2 + input (with R10)', '1206', 'DNP', 'Main board, top', 'STANDARD',
      'Not needed with R10 = 1k.', 'Film if ever fitted.', '', '', ''),
     ('R2', 1, '10', 'RILIM: heater current limit (~58 mA at start-up)', '0805', 'Yes', 'Island, top', 'STANDARD',
-     'Under the cover; read the heater current on TP1-TP2 (R14) instead.',
+     'Under the cover; read the heater current across R14 instead.',
      '1 %, >= 0.125 W (34 mW during warm-up).', 'Any 1 % 0805.', '', '#1'),
-    ('R14', 1, '10', 'Heater current sense in the +15 V heater feed, TP1-TP2', '0805', 'Yes', 'Main board, top', 'STANDARD',
+    ('R14', 1, '10', 'Heater current sense in the +15 V heater feed', '0805', 'Yes', 'Main board, top', 'STANDARD',
      '10 mV per mA. It must stay clearly above zero in a warm, closed meter. Both pads are at +15 V: use a floating meter.',
      '1 %, >= 0.125 W (34 mW during warm-up).', 'Any 1 % 0805.', 'rev 0.6: new.', '#1'),
     ('R3', 1, '79k', 'TSET to REF6P6: 60 C oven', '0805', 'DNP', 'Island, top', 'STANDARD',
@@ -108,9 +114,9 @@ BOM = [
     ('R4', 1, '160k', 'TSET to REF_GND: hotter oven', '0805', 'DNP', 'Island, top', 'STANDARD',
      'Fit if the air at A25 in the warm meter is above ~40 C, or if the heater current falls near zero. About 160k = 80 C (estimate from the datasheet table), 63k = 90 C (datasheet).',
      '1 % thin film if fitted.', '', 'rev 0.6: 63k -> 160k as the first step. Decide before closing the cover.', '#1'),
-    ('R8', 1, '909', 'Pull-down ZGND to -15 V: ~8.8 mA, buffer sinks ~1-1.7 mA', '1206', 'Yes', 'Main board, bottom', 'STANDARD',
-     '71 mW dissipation, on the lower board. With R12 it leaves little current in the reference-ground pin (P25B-2), as on the original A25.',
-     '1 %, 0.25 W.', 'Any thick film 1 % 1206.', 'rev 0.6: 806 -> 909 and moved away from the island bridge.', '#9'),
+    ('R8', 1, '909', 'Pull-down ZGND to -15 V: ~8.8 mA, buffer sinks ~1-1.7 mA', '1206', 'Yes', 'Main board, bottom', 'IMPORTANT',
+     '71 mW dissipation, on the lower board. Also sets how much start-up current U1 can draw. With R12 it leaves little current in the reference-ground pin (P25B-2), as on the original A25.',
+     '1 %, 0.25 W.', 'Any thick film 1 % 1206.', 'If the start-up test shows a stall, fit 806 ohm (+1.2 mA of start-up current, ~1 C less oven margin).', '#9, #21'),
     ('R10', 1, '1k', 'U2 + input series resistor (ZGND sense)', '0805', 'Yes', 'Main board, top', 'STANDARD',
      'IB x 1 kohm is negligible.', '1 % thin film.', 'Any thin film 0805.', '', ''),
     ('R11', 1, '0', 'Series option to Q501 base', '0805', 'Yes', 'Main board, top', 'STANDARD', '', '0 ohm jumper.', '', '', ''),
@@ -131,7 +137,7 @@ BOM = [
      '', 'As the original A25.', 'Molex 22-17-3032', '', ''),
     ('H1, H2', 2, 'M3 eyelet', 'Plated mounting eyelets, no net (as HP original)', 'Pad', 'Yes', 'Main board', 'STANDARD',
      '', 'Reuse the original A25 mounting hardware.', '', '', ''),
-    ('PCB', 1, 'rev 0.6', '4-layer FR4 1.6 mm, milled island slot 1.6 mm, single bridge', '', 'Yes', '', 'IMPORTANT',
+    ('PCB', 1, 'rev 0.7', '4-layer FR4 1.6 mm, milled island slot 1.6 mm, single bridge', '', 'Yes', '', 'IMPORTANT',
      'TSET (U1 pin 3) floats: flux or humidity leakage moves the oven set point (100 Mohm = ~0.3 ppm).',
      'HASL (solder coated) or ENIG; 1 oz copper. Wash after assembly: no flux residue under U1.', '', '', '#7'),
     ('COVER-T', 1, 'Top cover', 'SLS PA12, mech/adr1001_cover_top.stl', '', 'Yes', 'Island, top', 'IMPORTANT',
@@ -147,10 +153,10 @@ BOM = [
 
 # no, severity, topic, finding, evidence, recommendation
 REVIEW = [
-    (1, 'MEDIUM', 'Thermal regulation margin (improved in rev 0.5 and 0.6, verify at bring-up)',
+    (1, 'MEDIUM', 'Thermal regulation margin (improved up to rev 0.7, verify at bring-up)',
      'U1 loses oven regulation once its own dissipation alone heats it to 70 C. Rev 0.4: VIN ~21.6 V above ZGND (146 mW) + buffer sink 22 mW = ~168 mW, ~20 C self-heating, regulation lost above ~50 C around the chip (~40 C at 180 C/W with the cover). Rev 0.5 (R13 1.0k): VIN ~15.2 V above ZGND, ~125 mW, ~15 C: regulation to ~55 C (~47 C at 180 C/W). The 3456A runs warm inside, so this still needs a measurement.',
      'Datasheet Rev 0, Table 10 and text: 15 V x 6.74 mA = 95 mW self-heats ~11 C, so a 70 C setting deregulates at ~59 C ambient; "set TCHIP as low as the system can tolerate".',
-     'Rev 0.6: R13 1.1k and R8 909 moved to the lower board; in rev 0.5 they sat at the end of the island bridge and heated it. At bring-up measure TP1-TP2 (10 mV/mA) in a fully warmed, closed meter; it must stay well above 0. Fallback: R4 (160k = ~80 C, 63k = 90 C).'),
+     'Rev 0.6: R8 and R13 moved away from the island bridge. Rev 0.7: VIN from a 5 V regulator (#23), ~19 mW less in U1. At bring-up measure across R14 (10 mV/mA) in a fully warmed, closed meter; it must stay well above 0. Fallback: R4 (160k = ~80 C, 63k = 90 C).'),
     (2, 'OK', 'Supply bypass (fixed in rev 0.5)',
      'Rev 0.4 had 100 nF for C4 (VIN) and C14 (HTR_IN-HTR_GND). Rev 0.5: C4 2.2 uF X7R 50 V 0805 (~1.2 uF at 15 V), C14 4.7 uF X7R 50 V 1206 (~1.5 uF at 30 V).',
      'Datasheet: bypass VIN and HTR_IN with >= 1 uF as close to the pins as possible; bypass a level-shifted HTR_GND equivalently.',
@@ -180,7 +186,7 @@ REVIEW = [
      'ADA4522 and ADA4523-1 datasheets; A20 divider model (3456A_75digit/noise_test/ref_divider_range.py). Forum: Kleinstein recommends RC filtering ahead of chopper amplifiers.',
      'No change. Check -12Va noise after the build.'),
     (9, 'OK', 'Pull-down R8 and buffer current',
-     'R8 909 ohm sets ~8.8 mA; the chip takes ~6.8 mA at VIN and R5/R6 0.33 mA, the buffer sinks the rest (~1-1.7 mA; -0.2 to +3 mA over rail and part tolerances, inside the +-8 mA specification).',
+     'R8 909 ohm sets ~8.8 mA; the chip takes ~6.8 mA at VIN and R5/R6 0.33 mA, the buffer sinks the rest: ~1.7 mA, 0.5 to 3 mA over rail and part tolerances (specified to 8 mA). It must never reach zero: the buffer cannot help R8 by sourcing, and ZGND would no longer be regulated.',
      'Datasheet sink specs (see #4).',
      'Done in rev 0.6 (806 -> 909).'),
     (10, 'OK', 'RISET and output window',
@@ -213,7 +219,7 @@ REVIEW = [
     (17, 'OK', 'Layout 2026-12-08: bypass caps moved onto the island',
      'C5/C6 now sit under U1 on the bottom: +15 V / -15 V pin-to-cap trace 18.0 / 14.5 mm -> 3.1 / 2.9 mm. C13 is on the island, so the R13/C13 filter ends at U1 (VIN pin to C13 17.6 -> 8.6 mm) and the VIN trace across the bridge is filtered. Costs: PGND crosses the bridge (7 traces instead of 6, ~15 % more bridge heat conduction); a PGND pour on the island bottom (~50 pF to the ZGND planes, harmless: ZGND is driven and has C2); +/-15 V traces and vias under the U1 body; the bottom plate now reaches 3.1 mm below the board under U1.',
      'Datasheet layout guidance: >= 1 uF on HTR_IN and on a level-shifted HTR_GND, close to the pins.',
-     'Keep. Check there is 3.1 mm of room under the whole bottom plate (measured 6.3 mm under the board). Reflow the top side with U1 first, with the bottom bare so that the board lies flat; then hand-solder C5/C6 and the other bottom parts. Wash under U1.'),
+     'Keep. Check there is 3.1 mm of room under the whole bottom plate (measured 6.3 mm under the board). Reflow the top side with U1 first, with the bottom bare so that the board lies flat; then hand-solder C5/C6 and the other bottom parts, U3 last. Wash under U1.'),
     (18, 'OK', 'TAP node leakage (P25A-1 -> U2 -IN)',
      'The TAP sees ~25.4 kOhm (A20 fine-line divider: 45k || ~58k; the original R502 25.5k matched it). Leakage into it shifts -12Va by I x 25.4k / 6.96 V: 1 ppm = 274 pA, 0.1 ppm = 27 pA, 0.01 ppm = 2.7 pA (U2 IB is 50 pA typ, but steady). Neighbours on the board: REFGND 0.66 mm (7 V), the C10 pads 0.9 mm (5.7 V, under the body), PGND 1.3 mm, -18 V 1.9 mm, +12 V (R12-1) 2.5 mm. Humidity and flux residue would show as slow drift. HP put P25A-1 on a Teflon standoff on the original A25.',
      'A20 divider values (schematic 5B, ref_divider_range.py); ADA4522 datasheet (IB 50 pA typ, 150 pA max at 30 V); user: original P25A-1 on a Teflon standoff.',
@@ -227,19 +233,23 @@ REVIEW = [
      'Track lengths from the board file, currents from the datasheet.',
      'R5 pad 1 has its own track to the J3-3 solder tail. C1 and C2 stay at BUF_F. Do not join the two tracks: they are one net, so DRC cannot see it: run tools/check_kelvin.py after any layout edit or teardrop update.'),
     (21, 'MEDIUM', 'Start-up has to be tested on the bench',
-     'The ADI model of the ADR1001 can stay latched after start-up. Whether it does depends on small details of the supply ramps, in rev 0.5 and rev 0.6 alike. The same model also sticks with a 38 uF load that the datasheet says was tested, so it proves nothing about the real part.',
-     'sim/README.txt; ADR1001 datasheet, Capacitors section.',
-     'Before fitting the board: power up in every supply order, with slow ramps and short dropouts, and watch ZGND. It must always return to about -6.96 V.'),
+     'Two separate questions. (a) Stall: U1 draws a peak of about 8.6 mA (27 C) to 9.3 mA (0 C) just before it starts (datasheet Fig. 24 scaled to R1 = 100 ohm), and R13 and R8 must pass it. Estimated limits, nominal / -15 V 5 % low: rev 0.7 11.2 / 10.4 mA; rev 0.6 about 8.6 / below 8.0 mA (no margin); rev 0.5 with R8 806 9.6 / 8.8 mA, with R8 909 8.4 / 7.5 mA. (b) Latch: the ADI model can stay latched depending on small details of the supply ramps; it also sticks with a 38 uF load that the datasheet says was tested, so it proves nothing about the real part.',
+     'sim/start7.cir (behavioural, its assumptions are listed in the file), sim/README.txt; ADR1001 datasheet Figures 24 and 26, Capacitors section.',
+     'Before fitting the board: with the board cold, power up in every supply order, with slow ramps, short dropouts and -15 V lowered to -14.25 V. Check two things: heater current flows (across R14), and VIN is about 11.6 V above ZGND (rev 0.5 and 0.6: about 15 V). A stall reads about 8 V there with no heater current; ZGND alone can look almost right. Below about -13.8 V R8 can no longer hold ZGND: a small, reversible drop there is normal.'),
     (22, 'OK', 'Vias in the U1 pads (fixed in rev 0.6)',
      'Pads 6, 11, 16 and 18 had open vias that could draw the solder away.', 'Board file.',
      'Moved off the pads. Other parts still have vias in their pads: use a little extra solder. Boards of rev 0.5: fill the four vias before placing U1.'),
+    (23, 'OK', 'VIN from a 5 V regulator (rev 0.7)',
+     'A series resistor from +15 V either wastes heat in U1 (VIN too high) or limits the start-up current. Up to rev 0.6 the +15 V node on the lower board had no capacitor either.',
+     'Review of 2026-12-27; ADR1001 datasheet Figure 24 and line rejection (2 ppm/V max).',
+     'U3 78L05 + R13 47 ohm + C15, C16, D4. Not worth doing: a low-noise regulator (the 78L05 noise is ~0.0002 ppm at the output), 3.3 V (too close to the 9 V limit), 8 V (no gain).'),
 ]
 
 # Ordering data, checked on mouser.it on 2026-12-10: Mouser no., stock and minimum order (minimum 1, multiples 1 on
 # every line). Stock changes daily: check before ordering.
 # ref: (maker and part number, Mouser no., Mouser status)
 MOUSER_DATE = '2026-12-10'
-NEW = 'Not checked: new in rev 0.6, look up number and stock'
+NEW = 'Not checked: new since rev 0.6, look up number and stock'
 ONE_UF = ('TDK C3216X7R1H105K160AB (1.6 mm)', '810-C3216X7R1H105K',
           'In stock (2,500). Replaces Murata GRM31CR71H105KA61L (81-GRM31CR71H105KA61), sold only in reels of 20,000.')
 MOUSER = {
@@ -258,7 +268,11 @@ MOUSER = {
             'In stock (8,976). Replaces KEMET C0805C390J5GAC (80-C0805C390J5GAC), which showed a 2,000 minimum when ordering.'),
     'C4': ('TDK C2012X7R1H225K125AC', '810-C2012X7R1H225K', 'In stock (17,669)'),
     'C14': ('TDK C3216X7R1H475K160AC', '810-C3216X7R1H475K', 'In stock (65,077)'),
-    'R13': ('Yageo RC0805FR-071K1L', '', NEW),
+    'R13': ('Yageo RC0805FR-0747RL', '', NEW),
+    'U3': ('ST L78L05ABZ or equivalent TO-92', '', NEW),
+    'C15': ONE_UF,
+    'C16': ('KEMET C0805C104K5RACTU', '80-C0805C104K5R', 'In stock (6,003,616)'),
+    'D4': ('Diotec BAT54WS (SOD-323F, 30 V, 0.2 A)', '637-BAT54WS', 'In stock (138,105)'),
     'C13': ('Murata GRM31CR71E106KA12L (25 V, 1.6 mm)', '81-GRM31CR71E106KA12',
             'In stock (1,006,569). No 50 V X7R 10 uF 1206 in stock: TDK C3216X7R1H106K160AC (810-C3216X7R1HK160AC) on order, 36 weeks.'),
     'C5, C6': ONE_UF,
@@ -358,7 +372,7 @@ def header(ws, r, names, widths):
 wb = Workbook()
 ws = wb.active
 ws.title = 'BOM'
-ws['A1'] = 'HP 3456A A25 replacement (ADR1001): BOM rev 0.6 with review notes'
+ws['A1'] = 'HP 3456A A25 replacement (ADR1001): BOM rev 0.7 with review notes'
 ws['A1'].font = Font(name=F, size=13, bold=True)
 ws['A2'] = ('Criticality: red = CRITICAL (sets the reference value, TC or aging directly); amber = IMPORTANT (dielectric, '
             'stability, thermal margin or noise); white = STANDARD. Grey italic = not fitted (DNP). '
@@ -401,7 +415,7 @@ ws.sheet_properties.pageSetUpPr.fitToPage = True
 ws.page_setup.fitToHeight = 0
 
 mo = wb.create_sheet('Mouser order')
-mo['A1'] = 'Mouser order list: fitted parts, rev 0.6'
+mo['A1'] = 'Mouser order list: fitted parts, rev 0.7'
 mo['A1'].font = Font(name=F, size=13, bold=True)
 mo['A2'] = ('Quantities are summed from the BOM sheet (Fitted = Yes) and multiplied by the number of boards. '
             'Columns A and B can be pasted into the Mouser BOM tool. Checked on ' + MOUSER_DATE + ': every line has a '
@@ -430,14 +444,14 @@ for i, (row, mz) in enumerate(order):
         mo.cell(r, 5).font = Font(name=F, size=9, bold=True, color='9C0006')
 n = OH + len(order) + 2
 missing = ['%s (%s)' % (row[0], 'own stock' if MOUSER[row[0]][2].startswith('Own stock') else
-                          'new in rev 0.6, look it up' if MOUSER[row[0]][2] == NEW else 'see the BOM sheet')
+                          'new, look it up' if MOUSER[row[0]][2] == NEW else 'see the BOM sheet')
            for row in BOM if row[5] == 'Yes' and row[0] in MOUSER and not MOUSER[row[0]][1]]
 mo.cell(n, 1, 'Not on this list: %sH1/H2, PCB, covers, M2 screws and nuts (not from Mouser).'
         % ('; '.join(missing) + '; ' if missing else '')).font = Font(name=F, size=9, italic=True)
 mo.freeze_panes = 'A%d' % (OH + 1)
 
 rv = wb.create_sheet('Design review')
-rv['A1'] = 'Design review rev 0.6: datasheet and forum recommendations, and the review of 2026-12-26 (#19-#22)'
+rv['A1'] = 'Design review rev 0.7: datasheet and forum recommendations, and the reviews of 2026-12-26 and 27 (#19-#23)'
 rv['A1'].font = Font(name=F, size=13, bold=True)
 rv['A2'] = 'Severity: HIGH = fix before ordering; MEDIUM = should fix; LOW = minor; OK = checked, no change; INFO = handling or follow-up.'
 rv['A2'].font = Font(name=F, size=9, italic=True)

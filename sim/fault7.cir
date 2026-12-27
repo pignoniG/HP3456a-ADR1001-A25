@@ -1,0 +1,60 @@
+* rev 0.7 (78L05 feeds VIN) supply-fault deck: behavioural ADR1001 (datasheet limits, NOT ADI's model), node 0 = REFGND, Z = ZGND
+* dpc / dnc = delay of +15 V / -15 V and -18 V (s); r13=1G = +15 V open; d3=1e-9 = D3 not fitted
+* The chip draws nothing when unpowered (assumption): shows what the outside circuit does, not the silicon.
+.lib ADA4523-1.sub
+.param tp=5m tn=5m dp=0 dn=0 cl=0 vpp=15
+.param ipk=9.3m
+.param dpc=0 dnc=0 d3=1 r8=909 r13=47 reg=5
+V15 P15 0 PWL(0 0 {dpc+1u} 0 {dpc+tp} 15)
+V15N N15 0 PWL(0 0 {dnc+1u} 0 {dnc+tn} -15)
+V18N N18 0 PWL(0 0 {dnc+1u} 0 {dnc+tn} -18)
+R14 P15 HTR 10
+* U3 78L05, behavioural: 1.7 V dropout, 100 mA limit, 4 mA ground current, no reverse conduction; reg = output voltage
+BREG 0 V5 I=if(V(P15)>2, limit(5*(min({reg},V(P15)-1.7)-V(V5)),0,100m), 0)
+BIN  P15 0 I=if(V(P15)>2, limit(5*(min({reg},V(P15)-1.7)-V(V5)),0,100m)+4m, 0)
+C15 P15 0 1u
+C16 V5 0 100n
+D4 0 V5 DS
+R13 V5 VIN {r13}
+C13 VIN 0 10u
+C4 VIN Z 2.2u
+C2 0 Z 1u
+C1 0 FB 100n
+R5 0 FB 1k
+R6 FB Z 20k
+R8 Z N15 {r8}
+D2 Z 0 DS
+.model DS D(IS=1e-7 N=1.05 RS=2)
+D3 Z 0 DZ82 {d3}
+.model DZ82 D(IS=1e-14 BV=8.2 IBV=5m RS=5)
+BON ON 0 V=limit(V(VIN,Z)-7.5,0,1)
+BR REF 0 V=min(6.637,max(0,V(VIN,Z)-1.5))
+BI VIN Z I=table(V(VIN,Z),0,0,1,0.3m,2,1m,7,2.6m,8,{ipk},8.2,{ipk},8.4,6.84m,30,6.84m)
+B1 VIN 0 I=V(ON)*limit(0.2*(V(REF)-V(FB,Z)),0,14.7m)
+B2 0 Z I=V(ON)*limit(0.2*(V(FB,Z)-V(REF)),0,12m)
+R10 Z EP 1k
+XU2 SDX TAP EP N18 EO 0 SDC ADA4523-1
+C10 EO TAP 39p
+Q1 QC EO M12 QP
+R512 QC N18 390
+C506 QC 0 100n
+D503 QC M12 DZ9
+D502 M12 0 DSI
+RL M12 0 3k
+C401 M12 0 100n
+RT M12 TAP 45k
+RB TAP 0 59.6k
+.model DZ9 D(IS=1e-14 BV=9.09 IBV=1m RS=10)
+.model DSI D(IS=2.5e-9 N=1.75 RS=0.5)
+.model QP PNP(BF=150 IS=1e-14 VAF=80 CJC=8p CJE=20p TF=0.5n RB=50)
+.save V(Z) V(VIN) V(M12) I(R8) I(R13)
+.tran 0 0.15 0 20u
+.meas tran zmin MIN V(Z)
+.meas tran zmax MAX V(Z)
+.meas tran mmin MIN V(M12)
+.meas tran zend FIND V(Z) AT=0.149
+.meas tran mend FIND V(M12) AT=0.149
+.meas tran vend FIND V(VIN) AT=0.149
+.meas tran i8 FIND I(R8) AT=0.149
+.meas tran i13 FIND I(R13) AT=0.149
+.end

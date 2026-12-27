@@ -4,10 +4,10 @@ A replacement for the **A25 reference board (03456-66525)** of the HP 3456A DMM.
 heated zener (U500) and the error amplifier U501. This board replaces it as a whole: it plugs into the same
 P24/P25 connectors on A20 and uses an **Analog Devices ADR1001** ovenized buried-zener reference instead of the LM399.
 
-![Top view of the board, rev 0.6](doc/3456-ADR1001_rev0.6_top.png)
+![Top view of the board, rev 0.7](doc/3456-ADR1001_rev0.7_top.png)
 
 > [!WARNING]
-> **Work in progress: not built or tested yet.** The current files are rev 0.6. Boards of rev 0.5 can be used with
+> **Work in progress: not built or tested yet.** The current files are rev 0.7. Boards of rev 0.5 can be used with
 > small changes, see [Rev 0.5 boards](#rev-05-boards).
 > The **positions of the connectors and of the mounting holes** were measured on a scan of an original A25
 > (about ±0.1 mm), but the board has not been fitted to a real A20 yet.
@@ -30,9 +30,11 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
   Only 0.048 of an R5/R6 ratio change reaches the output.
 - **U2 (ADA4523-1; an ADA4522-1 also fits)** takes over U501's job: it compares ZGND (through R10, 1 k) with the fine-line tap on A20
   (P25A-1) and drives Q501 on A20, which makes -12 VA. It runs between PGND and -18 V.
-- **Supplies:** VIN comes from +15 V through R13 (1.1 k) with C13/C4. That puts VIN about 14 V above ZGND and keeps
-  about 50 mW of dissipation off the chip. The heater runs from +15 V to -15 V with a 10 Ω current limit (R2). R14 (10 Ω)
-  in its +15 V feed shows the heater current on two test pads, 10 mV per mA.
+- **Supplies:** a small 5 V regulator (U3, 78L05) feeds VIN through R13 (47 Ω) with C13/C4. That puts VIN about 11.6 V above
+  ZGND, keeps heat out of the chip and still passes the 8-9 mA peak that the chip draws just before it starts. U3 returns to
+  PGND, never to REFGND, and D4 keeps its output from being pulled below ground when -15 V comes up first.
+  The heater runs from +15 V to -15 V with a 10 Ω current limit (R2). R14 (10 Ω) in its +15 V feed shows the heater current on
+  its two ends, 10 mV per mA.
   TSET is left open, so the oven runs at 70 °C. RISET (R1) is 100 Ω, the nearest 5 ppm/K value in stock at Mouser.
   The datasheet trim condition is 102 Ω; 100 Ω raises the output by about 0.5 mV, which calibration removes.
 - D2 (BAT54WS) keeps ZGND from rising more than about 0.3 V above REFGND at power-up (for example when +15 V
@@ -58,10 +60,11 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 
 | Pad | Signal |
 |---|---|
-| HTR+ / HTR- | Heater current across R14, 10 mV per mA. Both are at about +15 V: use a floating meter |
-| ZGND | Zener node, from the U2 sense track |
-| REFGND | Reference ground |
-| U2 OUT | Drive to Q501 |
+| Zgnd | Zener node, at R8 |
+| RefGnd | Reference ground |
+| TP5 (no name on the board, next to RefGnd) | U2 output, drive to Q501 |
+
+Heater current: measure across the two ends of R14, 10 mV per mA. Both ends are at about +15 V: use a floating meter.
 
 ## Board and cover
 
@@ -69,8 +72,8 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 - U1 and its critical parts (R1, R5/R6, C1-C4, C13, C14, D2, plus C5/C6 on the bottom) sit on a **slotted thermal
   island** joined to the board by one bridge. The ZGND planes on In1/In2 are on the island only and join ZGND at a
   single via at U1 pins 14/15. Kelvin connections are used at the BUF_F and REF_GND pins.
-- R8, R13 and D3 are on the bottom of the lower board, away from the island: at the end of the bridge, as in rev 0.5, R8 and
-  R13 warmed it.
+- R8, D3 and the regulator are on the lower board, away from the island: at the end of the bridge, as in rev 0.5, R8 and R13
+  warmed it.
 - An **SLS-printed PA12 cover** keeps air currents off the island. The top cap is 6 mm tall with a rounded top,
   and its wall and ribs drop into the slot. The bottom plate is 3.1 mm thick with a flat underside. It keeps a
   0.5 mm air gap under the island and has a 2.3 mm pocket for C5/C6. Two M2x10 countersunk screws go in from below
@@ -79,10 +82,10 @@ The 3456A expects a *negative* zener node of 6.8-7.1 V (LM399) referred to the r
 
 ## Critical parts
 
-The full list with reasons is in the BOM ([doc/3456-ADR1001_BOM_rev0.6.xlsx](doc/3456-ADR1001_BOM_rev0.6.xlsx),
+The full list with reasons is in the BOM ([doc/3456-ADR1001_BOM_rev0.7.xlsx](doc/3456-ADR1001_BOM_rev0.7.xlsx),
 sheets *BOM* and *Design review*). The BOM gives a Mouser number for each fitted part, and the *Mouser order* sheet
 totals them for upload to the Mouser BOM tool. Stock and minimum order were checked on 2026-12-10: every line can be
-bought in single units. R8, R13 and D3 are new in rev 0.6 and have not been looked up yet. U2 is an ADA4523-1 from own
+bought in single units. R8, R13, D3 and U3 are new and have not been looked up yet. U2 is an ADA4523-1 from own
 stock, because the ADA4522-1ARZ has restricted availability.
 Mouser will not restock the ADR1001AEZ once its stock is gone, but ADI still lists the part as recommended for new
 designs.
@@ -106,20 +109,24 @@ designs.
   uses the same Molex 22-17-2052, and was built and fitted in a 3458A. The connectors on the original A25 are a
   different part, with the tails about 4.3 mm from the entry holes.
 - **Mounting holes.** The two M3 eyelets (H1, H2, 25.6 x 33.2 mm apart) are placed from the same scan.
+- **Room at the coarse jumpers.** By HP's drawing the enlarged corner ends about 1.8 mm from J26-J28 and lies over the end of
+  JMPR503 on A20. Try a 1:1 paper template, or a bare board, before ordering. The jumpers must stay reachable.
 - **Mechanical fit.** The board grows 16 mm beyond the original outline (37.3 x 43.7 mm) at the top edge and 0.5 mm at
   the bottom edge. Its width now matches the original (37.26 mm): from the scan, the P25-side edge is about 0.2 mm
   inside the original edge and the P24-side edge about 0.1 mm outside it. The cover flange is 0.2 mm inside the
   P25-side edge. There is 6.3 mm of room under the board (measured). The bottom plate reaches 3.1 mm down over its
   whole footprint (about 26 x 23 mm under the island), not only under C5/C6, so check that nothing on A20 below it is
   taller than about 3 mm. Check the room for the 6 mm cap above the board.
-- **Thermal margin.** A 2D thermal model of the island (about +/-5 °C) puts loss of oven regulation at about 50 °C air
-  temperature at the board with the cover on (rev 0.5: about 41 °C). Measure the air temperature at the A25 position in a warm,
-  closed meter before assembly, and the heater current on HTR+/HTR- afterwards. If the current falls toward zero, the oven has
+- **Thermal margin.** A 2D thermal model of the island (about +/-5 °C) puts loss of oven regulation at about 53 °C air
+  temperature at the board with the cover on (rev 0.6: about 50 °C, rev 0.5: about 41 °C). Measure the air temperature at the A25 position in a warm,
+  closed meter before assembly, and the heater current across R14 afterwards. If the current falls toward zero, the oven has
   lost regulation: fit R4 (160 k for about 80 °C, 63 k for 90 °C).
-- **Power-up behaviour.** This has only been simulated, and the ADI LTspice model cannot settle it: whether its buffer starts
-  or stays latched depends on small details of the supply ramps (see [sim/README.txt](sim/README.txt)). Before the board goes
-  into the meter, power it up on the bench in every supply order, with slow ramps and short dropouts. ZGND must always return
-  to about -6.96 V.
+- **Power-up behaviour.** This has only been simulated. The chip draws a current peak just before it starts, about 8.6 mA at room
+  temperature by the datasheet curves. Rev 0.7 should pass about 10-11 mA, rev 0.6 about 8.6 mA, which leaves no margin. The ADI model cannot settle
+  whether the real buffer can also latch (see [sim/README.txt](sim/README.txt)). Before the board goes into the meter, power it up
+  cold on the bench in every supply order, with slow ramps, short dropouts and -15 V at -14.25 V. Check that heater current flows
+  (across R14) and that VIN is about 11.6 V above ZGND. A stalled chip reads about 8 V there and has no heater current; ZGND
+  alone can look almost right. Below about -13.8 V a small, reversible drop of ZGND is normal.
 - **Calibration.** After fitting the board, the A20 coarse jumpers have to be re-selected and the meter recalibrated.
 
 ## Rev 0.5 boards
@@ -127,7 +134,11 @@ designs.
 Rev 0.5 boards work with these changes at assembly:
 
 - Solder an 8.2 V zener (SOD-323) on top of D2, band on the same side.
-- Fit R8 = 909 Ω. Keep R13 = 1.0 k: there, a larger value would only warm the bridge more.
+- Keep R8 = 806 Ω and R13 = 1.0 k. (An earlier version of this page said R8 = 909 Ω. That runs cooler, but it leaves too little
+  current for the start-up peak of the chip.) Check on the bench that heater
+  current flows (across R2) and that VIN is about 15 V above ZGND; a stalled chip reads about 8 V. If it stalls, fit R13 = 470 Ω.
+  That puts about 25 mW more into U1 and costs about 4 °C of oven margin, so check the heater current again in the warm meter
+  and fit R4 = 160 k if it comes near zero.
 - Fill the vias in U1 pads 6, 11, 16 and 18 with solder and wick the pads flat before placing U1.
 - To read the heater current with the cover on, solder two thin wires to R2, each through 1 k (both are at about -15 V).
 
@@ -151,7 +162,7 @@ The footprints come from `tools/gen_fp.py` and the cover from
 (with `tools/crtdump.py`) checks the cover against the courtyards.
 
 `tools/gen_pcb.py` and `tools/route.py` made the first placement and a rough first routing. **Do not run them on
-the current board:** they would overwrite the hand routing. The `fix_*.py` scripts and `rev06_*.py` are one-shot edits that have
+the current board:** they would overwrite the hand routing. The `fix_*.py` scripts and `rev06_*.py`, `rev07_*.py` are one-shot edits that have
 already been applied; they are kept for reference.
 
 ### 3D models

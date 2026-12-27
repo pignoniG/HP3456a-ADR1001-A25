@@ -74,7 +74,7 @@ def view(pdf, bottom):
                 color='#002060', fontweight='bold', linespacing=0.95)
     ax.invert_yaxis()
     ax.set_title(('BOTTOM side (seen from below, mirrored)' if bottom else 'TOP side') +
-                 '  -  3456-ADR1001 rev 0.6 assembly\nred dot = pin 1;  grey = through-hole pads of the other side',
+                 '  -  3456-ADR1001 rev 0.7 assembly\nred dot = pin 1;  grey = through-hole pads of the other side',
                  fontsize=9)
     pdf.savefig(fig)
     if os.environ.get('ASM_PNG'): fig.savefig(os.environ['ASM_PNG'] + ('_bot' if bottom else '_top') + '.png', dpi=110)
@@ -90,10 +90,10 @@ def bom(pdf):
     fig, ax = plt.subplots(figsize=(11.69, 8.27)); ax.axis('off')
     t = ax.table(cellText=rows, colLabels=['Ref', 'Value', 'Footprint', 'Side', 'Note'], loc='upper center',
                  colWidths=[0.05, 0.07, 0.17, 0.05, 0.66], cellLoc='left')
-    t.auto_set_font_size(False); t.set_fontsize(6.5); t.scale(1, 1.05)
-    ax.set_title('Parts list and assembly notes - 3456-ADR1001 rev 0.6', fontsize=10)
+    t.auto_set_font_size(False); t.set_fontsize(6.5); t.scale(1, 0.94)
+    ax.set_title('Parts list and assembly notes - 3456-ADR1001 rev 0.7', fontsize=10)
     notes = ('Assembly: reflow the top side with U1 (ADR1001) in one go and only once (output shifts ~80 ppm per reflow), bottom side still bare. '
-             'Then hand-solder the BOTTOM side: C5, C6 (island, under U1), C11, C12, R8, R13, D3 (band to REFGND).\n'
+             'Then hand-solder the BOTTOM side: C5, C6 (island, under U1), C11, C12, R8, D3 (band to REFGND). U3 last: OUT is the square pad, IN is next to C15, flat side to the board edge, trim the leads to 2 mm.\n'
              'Not fitted: C3, C9, R3, R4.  Wash the island thoroughly (no flux residue between FB / BUF_INP / REF6P6 pads).  '
              'Vias in pads (not U1): use extra solder.')
     fig.text(0.05, 0.03, notes, fontsize=7, wrap=True)

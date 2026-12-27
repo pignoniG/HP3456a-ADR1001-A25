@@ -65,3 +65,20 @@ fault6.cir = supply faults with a behavioural ADR1001 (datasheet limits, no latc
    +15 V open (r13=1G)       ZGND -8.24 V   -12Va -14.47 V
    the same without D3       ZGND -14.35 V  -12Va -16.98 V
  e.g. python3 runcases.py fault6.cir "late:dpc=20m" "open:r13=1G" "noD3:r13=1G d3=1e-9"
+
+Rev 0.7 (2026-12-27): VIN from a 78L05 through R13 47 ohm, D4 at the regulator output.
+fault7.cir = fault6.cir with the regulator and the U1 supply current of datasheet Figure 24 (with its peak, ipk = 9.3 mA):
+   normal / slow ramps       ZGND -6.98 V   -12Va -12.25 V, VIN 11.66 V above ZGND
+   +15 V 20 ms late          ZGND -8.15 V   -12Va -14.3 V, then normal
+   -15 V missing             ZGND +0.27 V, U1 off, -12Va 0 V
+   VIN feed open             ZGND -8.24 V   -12Va -14.47 V
+start7.cir = START-UP CURRENT. U1 draws a peak just before it regulates (Fig. 24: 7.8 mA at 27 C, 9.2 mA at -40 C with RISET 120 ohm,
+ about 0.8 mA more with 100 ohm). The peak has to come through R13 and leave through R8, or VIN hangs near 8 V with the heater off.
+ Largest peak that still starts (sweep in 0.2-0.4 mA steps of pk, 5 ms ramps), nominal rails / -15 V at -14.25 V:
+   rev 0.7                   11.2 / 10.4 mA
+   rev 0.6                    8.6 / < 8.0 mA
+   rev 0.5, R8 806 (BOM)      9.6 / 8.8 mA      with R13 470 ohm: 11.2 / 10.8 mA
+   rev 0.5, R8 909            8.4 / 7.5 mA
+ All 14 start-up and dropout cases in the file start with rev 0.7; 7 of them stall with rev 0.6 (all with a low -15 V rail).
+ This is a behavioural model with assumed buffer head-room. It shows the trend; the bench test decides. seq6.cir and fault6.cir have
+ no current peak in the chip model and cannot show this.
