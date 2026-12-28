@@ -4317,11 +4317,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0805_2012Metric"
+	(footprint "3456-ADR1001:R_0805_1206_Shared"
 		(layer "F.Cu")
 		(uuid "9bff31fa-e27d-4dfc-964d-0127cadb9c16")
-		(at 108 92.6 -90)
-		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
+		(at 108.2 92.65 -90)
+		(descr "Chip resistor pads that take either an 0805 or a 1206 part (hand solder or reflow); inner gap 0.8 mm, outer span 3.4 mm")
 		(tags "resistor")
 		(property "Reference" "R6"
 			(at 0 -1.65 270)
@@ -4390,8 +4390,8 @@
 		(sheetfile "3456-ADR1001.kicad_sch")
 		(attr smd)
 		(fp_line
-			(start -0.227064 0.735)
-			(end 0.227064 0.735)
+			(start -0.227064 0.86)
+			(end 0.227064 0.86)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -4400,8 +4400,8 @@
 			(uuid "053b66f3-448b-48da-ab19-14f3da0103ed")
 		)
 		(fp_line
-			(start -0.227064 -0.735)
-			(end 0.227064 -0.735)
+			(start -0.227064 -0.86)
+			(end 0.227064 -0.86)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -4410,8 +4410,8 @@
 			(uuid "95af66a3-b9c0-4cf2-81fc-8651a366ec53")
 		)
 		(fp_rect
-			(start -1.68 -0.95)
-			(end 1.68 0.95)
+			(start -1.72 -0.95)
+			(end 1.72 0.95)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -4421,8 +4421,8 @@
 			(uuid "9090889f-c57f-4c9b-990c-cfb0e9e58154")
 		)
 		(fp_rect
-			(start -1 -0.625)
-			(end 1 0.625)
+			(start -1.6 -0.785)
+			(end 1.6 0.785)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -4432,10 +4432,10 @@
 			(uuid "4e293ad1-1b3f-421f-9593-380a8530672a")
 		)
 		(pad "1" smd roundrect
-			(at -0.9125 0 270)
-			(size 1.025 1.4)
+			(at -1.05 0 270)
+			(size 1.3 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.243902)
+			(roundrect_rratio 0.192308)
 			(net 9 "Net-(U1-BUF_S)")
 			(pintype "passive")
 			(teardrops
@@ -4452,10 +4452,10 @@
 			(uuid "5f52071d-c3ac-48b7-8bf9-80f49318985b")
 		)
 		(pad "2" smd roundrect
-			(at 0.9125 0 270)
-			(size 1.025 1.4)
+			(at 1.05 0 270)
+			(size 1.3 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.243902)
+			(roundrect_rratio 0.192308)
 			(net 5 "/ZGND")
 			(pintype "passive")
 			(teardrops
@@ -5286,11 +5286,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0805_2012Metric"
+	(footprint "3456-ADR1001:R_0805_1206_Shared"
 		(layer "F.Cu")
 		(uuid "bb0f2dec-41f6-4017-8fb3-4e38d65be726")
-		(at 105.9 92.6 90)
-		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
+		(at 106.1 92.65 90)
+		(descr "Chip resistor pads that take either an 0805 or a 1206 part (hand solder or reflow); inner gap 0.8 mm, outer span 3.4 mm")
 		(tags "resistor")
 		(property "Reference" "R5"
 			(at 0 -1.65 90)
@@ -5359,8 +5359,8 @@
 		(sheetfile "3456-ADR1001.kicad_sch")
 		(attr smd)
 		(fp_line
-			(start -0.227064 -0.735)
-			(end 0.227064 -0.735)
+			(start -0.227064 -0.86)
+			(end 0.227064 -0.86)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -5369,8 +5369,8 @@
 			(uuid "e4505c57-b182-4b45-8ae1-a24c0f879da9")
 		)
 		(fp_line
-			(start -0.227064 0.735)
-			(end 0.227064 0.735)
+			(start -0.227064 0.86)
+			(end 0.227064 0.86)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -5379,8 +5379,8 @@
 			(uuid "b60500ee-2e7f-4fd1-a589-fee36be36e22")
 		)
 		(fp_rect
-			(start -1.68 -0.95)
-			(end 1.68 0.95)
+			(start -1.72 -0.95)
+			(end 1.72 0.95)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -5390,8 +5390,8 @@
 			(uuid "4b8d718c-cb8e-482d-bcfd-ea5ee4f409cf")
 		)
 		(fp_rect
-			(start -1 -0.625)
-			(end 1 0.625)
+			(start -1.6 -0.785)
+			(end 1.6 0.785)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -5401,10 +5401,10 @@
 			(uuid "7c09f334-b773-4ba7-a447-9c865756cc98")
 		)
 		(pad "1" smd roundrect
-			(at -0.9125 0 90)
-			(size 1.025 1.4)
+			(at -1.05 0 90)
+			(size 1.3 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.243902)
+			(roundrect_rratio 0.192308)
 			(net 17 "REFGND")
 			(pintype "passive")
 			(teardrops
@@ -5421,10 +5421,10 @@
 			(uuid "75a38f07-9505-4766-8b41-60817453f9f0")
 		)
 		(pad "2" smd roundrect
-			(at 0.9125 0 90)
-			(size 1.025 1.4)
+			(at 1.05 0 90)
+			(size 1.3 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.243902)
+			(roundrect_rratio 0.192308)
 			(net 9 "Net-(U1-BUF_S)")
 			(pintype "passive")
 			(teardrops

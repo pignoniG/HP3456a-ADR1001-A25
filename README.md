@@ -83,17 +83,17 @@ Heater current: measure across the two ends of R14, 10 mV per mA. Both ends are 
 ## Critical parts
 
 The full list with reasons is in the BOM ([doc/3456-ADR1001_BOM_rev0.7.xlsx](doc/3456-ADR1001_BOM_rev0.7.xlsx),
-sheets *BOM* and *Design review*). The BOM gives a Mouser number for each fitted part, and the *Mouser order* sheet
-totals them for upload to the Mouser BOM tool. Stock and minimum order were checked on 2026-12-10: every line can be
-bought in single units. R8, R13, D3 and U3 are new and have not been looked up yet. U2 is an ADA4523-1 from own
-stock, because the ADA4522-1ARZ has restricted availability.
-Mouser will not restock the ADR1001AEZ once its stock is gone, but ADI still lists the part as recommended for new
-designs.
+sheets *BOM* and *Design review*). The *Mouser order* sheet lists the parts to buy, with quantities and prices, for upload to
+the Mouser BOM tool. The *Kit parts* sheet lists the plain 1 % resistors and X7R capacitors that can come from generic kits,
+with what each one must meet and a fallback part. Stock was checked on 2026-12-28: every line can be bought in single units.
+**Mouser no longer lists the ADR1001AEZ**, nor the other Analog Devices parts searched for, so U1 has to come from another
+distributor or from ADI, which still recommends the part for new designs. The *DigiKey order* sheet
+lists everything to buy from DigiKey, U1 included, with the prices of 2026-12-28. U2 is an ADA4523-1 from own stock.
 
 | Ref | Value | Requirement | Planned part |
 |---|---|---|---|
 | U1 | ADR1001AEZ | genuine part, solder once, no rework | Analog Devices ADR1001AEZ |
-| R5, R6 | 1.00 k, 20.0 k | gain pair, ±2 ppm/K, 0.05 % | Vishay TNPU08051K00AWEN00, TNPU080520K0AWEN00 |
+| R5, R6 | 1.00 k, 20.0 k | gain pair of one type, ±2 ppm/K, 0.05 % or better; pads take 0805 or 1206 | VPG foil Y40221K00000T9R (0805), Y402320K0000T9R (1206); or both Vishay TNPU08051K00AWEN00, TNPU080520K0AWEN00 |
 | R1 | 100 Ω | thin film, ≤5 ppm/K, 0.1 % | Vishay TNPU0805100RBZEN00 |
 | U2 | ADA4523-1 | zero-drift amplifier, at least 30 V supply | Analog Devices ADA4523-1 (or ADA4522-1ARZ) |
 
