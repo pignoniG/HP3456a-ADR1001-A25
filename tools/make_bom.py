@@ -50,7 +50,7 @@ BOM = [
      'VPG foil Y40221K00000T9R (FRSM0805, 0.01 %, +-0.2 ppm/K typ, +-2 worst case). Fallback, only as a pair with R6: Vishay TNPU08051K00AWEN00 (thin film, 0.05 %, +-2 ppm/K).',
      'rev 0.5 (2026-12-09): 1.10k -> 1.00k so both gain resistors come from the TNPU +-2 ppm/K range. ZGND 6.82-7.04 V, still inside the A20 window (#10).', '#11'),
     ('R6', 1, '20.0k', 'Gain resistor Rb, BUF_S to REF_GND pins 14/15 (Kelvin)', '0805 or 1206', 'Yes', 'Island, top', 'CRITICAL',
-     'Ratio pair with R5 (see R5).', 'As R5.', 'VPG foil Y402320K0000T9R (FRSM1206, 0.01 %). Fallback, only as a pair with R5: Vishay TNPU080520K0AWEN00 (0805).', 'rev 0.7 (2026-12-28): R5 and R6 have 1206 pads, longer on the inside so an 0805 fits too; foil pair chosen. The via in the lower pad of each: fill with solder and level it before fitting the part.', '#11'),
+     'Ratio pair with R5 (see R5).', 'As R5.', 'VPG foil Y402320K0000T9R (FRSM1206, 0.01 %). Fallback, only as a pair with R5: Vishay TNPU080520K0AWEN00 (0805).', 'rev 0.7 (2026-12-28): R5 and R6 have 1206 pads, longer on the inside so an 0805 fits too; foil pair chosen. R6 has a via in its lower pad: fill it with solder and level it before fitting the part (R5\'s via is outside the pad since 2026-12-29).', '#11'),
     ('R1', 1, '100', 'RISET: sets the zener current (~4 mA at 70 C)', '0805', 'Yes', 'Island, top', 'IMPORTANT',
      'Output sensitivity ~1/267 (datasheet) to ~1/390 (forum: -250..-340 uV/ohm at 10 V) of the R1 change: 10 ppm/K gives <= 0.04 ppm/K. '
      'The datasheet trim condition is 102 ohm; 100 ohm raises the output by ~0.3-0.5 mV (see #10).',
